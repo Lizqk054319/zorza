@@ -71,6 +71,9 @@ jobs:
           # serwery GitHuba bywają wolne – przy "Timeout loading world" próbujemy jeszcze raz
           set -o pipefail      # bez tego "| tee" ukrywał błąd gry i test zawsze "przechodził"
           for i in 1 2 3; do
+            # po 60 s zrzut wątków gry (gdyby świat się zawiesił – widać, na czym)
+            ( sleep 60; for pid in $(jcmd -l | grep -iE "devlaunchinjector|KnotClient" | cut -d" " -f1); do jcmd $pid Thread.print > /tmp/shots/threads-$i.txt 2>&1; done ) &
+            mkdir -p /tmp/shots
             xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClientGameTest --no-daemon --stacktrace 2>&1 | tee /tmp/gt.log && exit 0
             grep -q "Timeout loading world" /tmp/gt.log || exit 1
             echo "Świat nie zdążył się wczytać – ponawiam"
