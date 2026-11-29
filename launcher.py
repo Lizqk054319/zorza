@@ -47,10 +47,14 @@ NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://discord.gg/WxNAUBdmcg"
-WERSJA_CLIENTA = "0.9.8"
+WERSJA_CLIENTA = "0.9.9"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("0.9.9", [
+        "Launcher otwiera się od razu w dużym, zmaksymalizowanym oknie",
+        "Gra znowu startuje w normalnym oknie (więcej FPS)",
+    ]),
     ("0.9.8", [
         "Ciemny ekwipunek i czcionka znowu działają na 1.21.9 – 1.21.11",
         "Strona Zora Client w przeglądarce nie podpina się już pod ikonkę launchera na pasku zadań",
@@ -1048,10 +1052,6 @@ def do_play(pid):
         "launcherName": NAZWA_LAUNCHERA,
         "launcherVersion": WERSJA_CLIENTA,
     }
-    # gra od razu w dużym oknie (bez modu Zora – rozmiar ekranu; z modem okno jest dodatkowo maksymalizowane)
-    wa = work_area()
-    if wa:
-        options.update(customResolution=True, resolutionWidth=str(wa[0]), resolutionHeight=str(wa[1]))
     cmd = mll.command.get_minecraft_command(launch_id, str(MC_DIR), options)
     task.update(status="Uruchamianie gry...")
     log(f"Uruchamiam {launch_id} ({p['name']}) jako {acc['name']}")
@@ -2989,7 +2989,7 @@ def run_webview():
         return False
     try:
         win = webview.create_window(NAZWA_LAUNCHERA, f"http://127.0.0.1:{PORT}/", width=1280, height=800,
-                                    min_size=(1000, 640), background_color="#0e0e11")
+                                    min_size=(1000, 640), background_color="#0e0e11", maximized=True)
         WEBVIEW["window"] = win
         win.events.closed += lambda: WEBVIEW.update(closed=True)
 
@@ -3061,7 +3061,7 @@ def open_window():
     edge = find_edge()
     if edge:
         EDGE_PROC = subprocess.Popen([edge, f"--app={url}", f"--user-data-dir={DATA_DIR / 'okno'}",
-                                      "--window-size=1280,800", "--no-first-run", "--no-default-browser-check",
+                                      "--window-size=1280,800", "--start-maximized", "--no-first-run", "--no-default-browser-check",
                                       "--disable-background-timer-throttling", "--disable-background-mode",
                                       "--disable-features=msEdgeStartupBoost"])
     else:
