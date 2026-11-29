@@ -17,9 +17,12 @@ public class ZorzaScreenshots implements FabricClientGameTest {
             client.options.getViewDistance().setValue(2);
             client.options.getSimulationDistance().setValue(5);
             client.options.getMaxFps().setValue(20);                 // ekran ładowania nie zjada procesora serwerowi
+            // rozmycie tła na ekranie ładowania w programowym OpenGL trwa sekundy na klatkę – świat nie zdążał się wczytać
+            client.options.getMenuBackgroundBlurriness().setValue(0);
         });
         try (TestSingleplayerContext sp = context.worldBuilder().create()) {
             sp.getClientWorld().waitForChunksRender();
+            context.runOnClient(client -> client.options.getMenuBackgroundBlurriness().setValue(5));   // zrzuty menu jak u graczy
             context.runOnClient(client -> {
                 for (Module m : Modules.ALL) {
                     if (m.id.equals("item_counter") || m.id.equals("reach_display") || m.id.equals("keystrokes") || m.id.equals("potion_effects")) m.enabled = true;
