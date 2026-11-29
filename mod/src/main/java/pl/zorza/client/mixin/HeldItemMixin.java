@@ -29,9 +29,9 @@ public class HeldItemMixin {
             target = RENDER_ITEM))
     private void zorza$viewModel(CallbackInfo ci, @Local(argsOnly = true) AbstractClientPlayerEntity player,
                                  @Local(argsOnly = true) Hand hand, @Local(argsOnly = true) MatrixStack matrices) {
-        if (Modules.VIEW_MODEL == null || !Modules.VIEW_MODEL.enabled) return;
         boolean main = hand == Hand.MAIN_HAND;
         Arm arm = main ? player.getMainArm() : player.getMainArm().getOpposite();
-        Modules.VIEW_MODEL.apply(matrices, main, arm == Arm.RIGHT);
+        if (Modules.VIEW_MODEL != null && Modules.VIEW_MODEL.enabled) Modules.VIEW_MODEL.apply(matrices, main, arm == Arm.RIGHT);
+        if (Modules.MINI_ITEMS != null && Modules.MINI_ITEMS.enabled) Modules.MINI_ITEMS.apply(matrices, arm == Arm.RIGHT);
     }
 }

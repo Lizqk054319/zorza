@@ -9,11 +9,21 @@ import java.util.function.Supplier;
 public abstract class Setting {
     public final String id;
     public final String name;
+    private Supplier<Boolean> visible = () -> true;
 
     protected Setting(String id, String name) {
         this.id = id;
         this.name = name;
     }
+
+    /** Pokazuj to ustawienie tylko, gdy warunek jest spełniony (np. wybrana lewa ręka). */
+    @SuppressWarnings("unchecked")
+    public <T extends Setting> T when(Supplier<Boolean> cond) {
+        this.visible = cond;
+        return (T) this;
+    }
+
+    public boolean visible() { return visible.get(); }
 
     public abstract JsonElement toJson();
 
@@ -113,5 +123,25 @@ public abstract class Setting {
         }
 
         public void reset() { value = def; }
+    }
+
+    /** Sam napis z wartością (bez zapisu), np. "Main hand: Right". */
+    public static class Info extends Setting {
+        private final Supplier<String> value;
+
+        public Info(String id, String name, Supplier<String> value) {
+            super(id, name);
+            this.value = value;
+        }
+
+        public String value() {
+            try { return value.get(); } catch (Throwable t) { return "-"; }
+        }
+
+        public JsonElement toJson() { return null; }
+
+        public void fromJson(JsonElement e) {}
+
+        public void reset() {}
     }
 }

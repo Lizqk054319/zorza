@@ -56,7 +56,7 @@ public abstract class Module {
         o.addProperty("enabled", enabled);
         o.addProperty("favorite", favorite);
         JsonObject s = new JsonObject();
-        for (Setting st : settings) s.add(st.id, st.toJson());
+        for (Setting st : settings) if (st.toJson() != null) s.add(st.id, st.toJson());
         o.add("settings", s);
         return o;
     }

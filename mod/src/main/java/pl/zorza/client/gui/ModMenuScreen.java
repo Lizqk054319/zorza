@@ -303,7 +303,7 @@ public class ModMenuScreen extends ZScreen {
 
     private int maxSetScroll() {
         if (settingsOf == null) return 0;
-        int content = (1 + settingsOf.settings.size()) * ROW + 10 + 60;
+        int content = (1 + (int) settingsOf.settings.stream().filter(Setting::visible).count()) * ROW + 10 + 60;
         return Math.max(0, content - (bottom - rowsBase() - 12));
     }
 
@@ -328,7 +328,9 @@ public class ModMenuScreen extends ZScreen {
         rowToggle(ctx, mx, my, x, ry, w, "Enabled", m.enabled, a, i++);
         ry += ROW;
         for (Setting s : m.settings) {
-            if (s instanceof Setting.Bool bo) rowToggle(ctx, mx, my, x, ry, w, bo.name, bo.value, a, i);
+            if (!s.visible()) continue;
+            if (s instanceof Setting.Info in) rowInfo(ctx, x, ry, w, in, a, i);
+            else if (s instanceof Setting.Bool bo) rowToggle(ctx, mx, my, x, ry, w, bo.name, bo.value, a, i);
             else if (s instanceof Setting.Num n) rowSlider(ctx, x, ry, w, n, a, i);
             else if (s instanceof Setting.Color c) rowColor(ctx, x, ry, w, c, a, i);
             else if (s instanceof Setting.Choice ch) rowChoice(ctx, mx, my, x, ry, w, ch, a, i);
@@ -406,6 +408,12 @@ public class ModMenuScreen extends ZScreen {
         while (v.length() > 4 && R.width(v, 15, R.SEMI) > CHOICE_W - 100) v = v.substring(0, v.length() - 2);
         if (!v.equals(c.value)) v = v + "…";
         R.centered(ctx, v, bx + CHOICE_W / 2f, R.midY(by, 40, 15), 15, 0xFFFFFFFF, R.SEMI);
+    }
+
+    private void rowInfo(DrawContext ctx, int x, int y, int w, Setting.Info in, float a, int i) {
+        rowBase(ctx, x, y, w, in.name, a, i);
+        String v = in.value();
+        R.text(ctx, v, x + w - 24 - R.width(v, 16, R.BOLD), R.midY(y, ROW - 10, 16), 16, R.alpha(R.ACCENT | 0xFF000000, a), R.BOLD);
     }
 
     private int swatchX(int x, int w) { return x + w - 24 - Setting.Color.PALETTE.length * 38 + 8; }
@@ -532,7 +540,9 @@ public class ModMenuScreen extends ZScreen {
         }
         ry += ROW;
         for (Setting s : m.settings) {
+            if (!s.visible()) continue;
             if (R.in(mx, my, x, ry, w, ROW - 10)) {
+                if (s instanceof Setting.Info) return true;
                 if (s instanceof Setting.Bool b) {
                     b.value = !b.value;
                 } else if (s instanceof Setting.Num n) {
