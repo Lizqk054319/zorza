@@ -51,31 +51,17 @@ WERSJA_CLIENTA = "0.9.9"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
-    ("0.9.9", [
-        "Launcher otwiera się od razu w dużym, zmaksymalizowanym oknie",
-        "Gra znowu startuje w normalnym oknie (więcej FPS)",
-    ]),
     ("0.9.8", [
         "Ciemny ekwipunek i czcionka znowu działają na 1.21.9 – 1.21.11",
-        "Strona Zora Client w przeglądarce nie podpina się już pod ikonkę launchera na pasku zadań",
-        "Instalator nazywa się teraz ZoraClient.exe",
     ]),
     ("0.9.7", [
-        "Gra startuje w dużym, zmaksymalizowanym oknie (nie pełny ekran)",
         "W grze: banery i napisy serwerów na przyciskach, Motion Blur i Custom Hitboxes na nowszych wersjach",
     ]),
-    ("0.9.5", [
-        "Bez menu Windows po kliknięciu prawym przyciskiem na pasek tytułu",
-    ]),
     ("0.9.4", [
-        "Launcher ma własne okno (bez menu przeglądarki na pasku tytułu), nowy napis w Kontach",
         "Usunięte granie przez oficjalny launcher",
     ]),
-    ("0.9.3", [
-        "Poprawione ikonki profili i nazwa Zora Client na pasku zadań (także po aktualizacji)",
-    ]),
     ("0.9.2", [
-        "Nowy wybór wersji, ikonki profili (Ogulniega, Lunar, Modrinth, Minecraft), Zora Client na pasku zadań",
+        "Nowy wybór wersji i ikonki profili (Ogulniega, Lunar, Modrinth, Minecraft)",
         "Launcher zamyka się do końca; gdy gra wyłączy się od razu, launcher pokaże dlaczego i sam naprawi zepsuty mod",
     ]),
     ("0.9.1", [
