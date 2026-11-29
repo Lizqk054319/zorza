@@ -63,6 +63,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#7dffb4,#4aa8ff);-webki
 .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .note{font-size:13px;color:#9a9db0;margin-top:16px}
 
+.count{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:15px;color:#cfd2de;position:relative}
+.count[hidden]{display:none}
+.count b{font-size:22px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}
+.count::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
 /* sekcje */
 section{padding:100px 5vw}
 .wrap{max-width:1180px;margin:0 auto}
@@ -179,7 +184,7 @@ footer a:hover{color:#fff}
     <a href="#launcher">Launcher</a>
     <a href="#wersje">Wersje</a>
     <a href="#faq">FAQ</a>
-    <a class="btn sm" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz</a>
+    <a class="btn sm" href="/api/pobierz" data-dl><svg><use href="#dl"/></svg>Pobierz</a>
     <a class="btn sm dc" href="https://dc.gg/kosamcnet" target="_blank" rel="noopener"><svg><use href="#discord"/></svg><span>Discord</span></a>
   </div>
 </nav>
@@ -193,9 +198,10 @@ footer a:hover{color:#fff}
     <h1><span>Graj lepiej z</span><br><em>Zora Client</em></h1>
     <p>Launcher i klient do Minecrafta w jednym. Freelook, Motion Blur, Custom Hitboxes, HUD Editor i dużo więcej FPS. Wszystko gotowe po jednym kliknięciu.</p>
     <div class="cta">
-      <a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz dla Windows</a>
+      <a class="btn big" href="/api/pobierz" data-dl><svg><use href="#dl"/></svg>Pobierz dla Windows</a>
       <a class="ghost" href="#funkcje">Zobacz funkcje</a>
     </div>
+    <div class="count" hidden>Pobrano już <b class="cnt">0</b> razy</div>
     <div class="note">Windows 10/11 · Wymaga konta Microsoft z kupionym Minecraftem · Aktualizuje się sam</div>
   </div>
 </header>
@@ -296,7 +302,8 @@ footer a:hover{color:#fff}
 <div class="final">
   <h2 class="rv">Gotowy na grę?</h2>
   <p class="lead rv" style="margin:0 auto;position:relative">Pobierz Zora Client i wejdź do gry w kilka minut.</p>
-  <div class="cta rv"><a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz za darmo</a></div>
+  <div class="count rv" hidden style="justify-content:center;margin-top:22px">Pobrano już <b class="cnt">0</b> razy</div>
+  <div class="cta rv"><a class="btn big" href="/api/pobierz" data-dl><svg><use href="#dl"/></svg>Pobierz za darmo</a></div>
 </div>
 
 <footer>
@@ -348,6 +355,12 @@ document.querySelectorAll("details").forEach(d=>{
     });
   });
 });
+
+// licznik pobrań
+let pobrania=null;
+function pokaz(){document.querySelectorAll(".count").forEach(c=>{c.hidden=false;c.querySelector(".cnt").textContent=pobrania.toLocaleString("pl-PL")})}
+fetch("/api/licznik").then(r=>r.json()).then(j=>{if(typeof j.pobrania==="number"){pobrania=j.pobrania;pokaz()}}).catch(()=>{});
+document.querySelectorAll("[data-dl]").forEach(a=>a.addEventListener("click",()=>{if(pobrania!==null){pobrania++;pokaz()}}));
 
 const lb=document.getElementById("lb");
 document.querySelectorAll(".gal img").forEach(i=>i.onclick=()=>{lb.firstChild.src=i.src;lb.classList.add("on")});
