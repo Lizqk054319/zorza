@@ -1038,6 +1038,14 @@ def do_play(pid):
         "launcherName": NAZWA_LAUNCHERA,
         "launcherVersion": WERSJA_CLIENTA,
     }
+    # nowy profil: bez VSync i bez limitu FPS (Minecraft domyślnie włącza VSync = FPS jak odświeżanie monitora)
+    opt = profile_dir(p) / "options.txt"
+    if not opt.exists():
+        try:
+            opt.parent.mkdir(parents=True, exist_ok=True)
+            opt.write_text("enableVsync:false\nmaxFps:260\n", encoding="utf-8")
+        except OSError as e:
+            log(f"Nie udało się zapisać options.txt: {e}")
     cmd = mll.command.get_minecraft_command(launch_id, str(MC_DIR), options)
     task.update(status="Uruchamianie gry...")
     log(f"Uruchamiam {launch_id} ({p['name']}) jako {acc['name']}")
