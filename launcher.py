@@ -48,10 +48,13 @@ PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://dc.gg/kosamcnet"
-WERSJA_CLIENTA = "1.0.5"
+WERSJA_CLIENTA = "1.0.6"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("1.0.6", [
+        "Nowy moduł Mini Items (prawy Shift): osobny rozmiar przedmiotów w prawej i lewej ręce",
+    ]),
     ("1.0.5", [
         "Nowy wbudowany mod: Shulker Box Tooltip – podgląd zawartości shulkera po najechaniu myszką",
     ]),
