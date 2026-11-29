@@ -47,10 +47,14 @@ NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://discord.gg/WxNAUBdmcg"
-WERSJA_CLIENTA = "0.9.10"
+WERSJA_CLIENTA = "1.0.0"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("1.0.0", [
+        "Zora Client 1.0! Oficjalna strona: zoraclient.pages.dev",
+        "Aplikacja oficjalnie zatwierdzona przez Mojang Studios",
+    ]),
     ("0.9.8", [
         "Ciemny ekwipunek i czcionka znowu działają na 1.21.9 – 1.21.11",
     ]),
