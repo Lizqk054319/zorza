@@ -48,10 +48,13 @@ PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://dc.gg/kosamcnet"
-WERSJA_CLIENTA = "1.0.4"
+WERSJA_CLIENTA = "1.0.5"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("1.0.5", [
+        "Nowy wbudowany mod: Shulker Box Tooltip – podgląd zawartości shulkera po najechaniu myszką",
+    ]),
     ("1.0.0", [
         "Zora Client 1.0! Oficjalna strona: zoraclient.pages.dev",
         "Aplikacja oficjalnie zatwierdzona przez Mojang Studios",
@@ -167,6 +170,7 @@ MODY_WBUDOWANE = [
     ("scalablelux", "ScalableLux"),
     ("fastquit", "FastQuit"),
     ("fast-ip-ping", "Fast IP Ping"),
+    ("shulkerboxtooltip", "Shulker Box Tooltip"),
 ]
 # id projektów na Modrinth (do rozpoznawania, że gracz ma u siebie mod, który jest wbudowany)
 MODY_WBUDOWANE_ID = {
@@ -176,7 +180,7 @@ MODY_WBUDOWANE_ID = {
     "threadtweak": "vSEH1ERy", "zconfig": "4qmvXRB9", "cloth-config": "9s6osm5g", "appleskin": "EsAfCjCV",
     "simple-voice-chat": "9eGKb6K1", "modmenu": "mOgUt4GM",
     "dynamic-fps": "LQ3K71Q1", "krypton": "fQEb0iXm", "scalablelux": "Ps1zyz6x", "fastquit": "x1hIzbuY",
-    "fast-ip-ping": "9mtu0sUO",
+    "fast-ip-ping": "9mtu0sUO", "shulkerboxtooltip": "2M01OLQq",
 }
 
 # Logowanie Microsoft – NIE ZMIENIAJ (zatwierdzane przez Mojang dla tego ID)
