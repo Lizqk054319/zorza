@@ -286,6 +286,11 @@ textarea.inp{height:110px;resize:none;font-family:Consolas,monospace;font-size:1
 .p3d.hi .rarm{animation:raise .35s ease-out forwards,wave .45s ease-in-out .35s infinite alternate!important}
 .p3d.bye .rarm{animation:lower .55s cubic-bezier(.3,.7,.3,1) forwards!important}
 @keyframes lower{from{transform:rotateZ(var(--from,150deg))}to{transform:rotateZ(0deg)}}
+.updtl{position:absolute;top:22px;left:26px;z-index:3;display:flex;align-items:center;gap:9px;background:#0009;border:1px solid #ffffff1f;border-radius:12px;padding:10px 16px;color:#e8e8ee;font-size:14px;font-weight:600;backdrop-filter:blur(10px);transition:background .2s,border-color .2s}
+.updtl:hover{background:#000b;border-color:color-mix(in srgb,var(--blue) 60%,#fff3)}
+.updtl:disabled{opacity:.75;cursor:default}
+.updtl.spin svg{animation:updspin .9s linear infinite}
+@keyframes updspin{to{transform:rotate(360deg)}}
 .topright{position:absolute;top:22px;right:26px;width:330px;display:flex;flex-direction:column;gap:10px;z-index:3}
 .news{background:#0009;border:1px solid #ffffff1f;border-radius:18px;padding:16px 18px;backdrop-filter:blur(10px)}
 .news .nh{display:flex;align-items:center;gap:10px;font-weight:700;font-size:13px;letter-spacing:1.5px;color:color-mix(in srgb,var(--blue) 55%,#fff)}
@@ -530,6 +535,7 @@ select.inp:disabled{opacity:.6}
   <section class="page on" id="home">
     <div class="sky" id="sky1"></div>
     <div class="shade"></div>
+    <button class="updtl" id="updTop"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg><span>Sprawdź aktualizacje</span></button>
     <div class="topright">
       <div class="news" id="news">
         <div class="nh"><b>NOWOŚĆ</b><span id="newsVer"></span></div>
@@ -1184,6 +1190,8 @@ Lepsza wydajność: ustawienia Javy pod wyższe i stabilniejsze FPS|Better perfo
 Najpierw dodaj konto Microsoft w zakładce Konta.|First add a Microsoft account in the Accounts tab.|Füge zuerst im Tab Konten ein Microsoft-Konto hinzu.|Спершу додай акаунт Microsoft у вкладці «Акаунти».|Primero añade una cuenta de Microsoft en la pestaña Cuentas.
 Trwa aktualizowanie Clienta, proszę czekać|Updating the Client, please wait|Client wird aktualisiert, bitte warten|Оновлення клієнта, зачекай|Actualizando el cliente, espera por favor
 Instalowanie aktualizacji...|Installing the update...|Update wird installiert...|Встановлення оновлення...|Instalando la actualización...
+Instalowanie aktualizacji... Launcher sam uruchomi się ponownie.|Installing the update... The launcher will restart by itself.|Update wird installiert... Der Launcher startet von selbst neu.|Встановлення оновлення... Лаунчер перезапуститься сам.|Instalando la actualización... El launcher se reiniciará solo.
+Zaktualizuję po zamknięciu gry.|I will update after you close the game.|Ich aktualisiere nach dem Schließen des Spiels.|Оновлю після закриття гри.|Actualizaré después de cerrar el juego.
 Nie udało się zaktualizować. Spróbuję przy następnym uruchomieniu.|Couldn't update. I'll try again next time.|Update fehlgeschlagen. Nächstes Mal neuer Versuch.|Не вдалося оновити. Спробую наступного разу.|No se pudo actualizar. Lo intentaré la próxima vez.
 Automatyczne aktualizacje z paskiem postępu – bez pobierania instalatora|Automatic updates with a progress bar – no installer downloads|Automatische Updates mit Fortschrittsbalken – ohne Installer-Download|Автоматичні оновлення з індикатором – без завантаження інсталятора|Actualizaciones automáticas con barra de progreso, sin descargar el instalador
 W grze: Freelook (lewy Alt) i nowe moduły: Low Fire, Time Changer, Clear Weather, Day Counter|In game: Freelook (Left Alt) and new modules: Low Fire, Time Changer, Clear Weather, Day Counter|Im Spiel: Freelook (linke Alt) und neue Module: Low Fire, Time Changer, Clear Weather, Day Counter|У грі: Freelook (лівий Alt) і нові модулі: Low Fire, Time Changer, Clear Weather, Day Counter|En el juego: Freelook (Alt izq.) y nuevos módulos: Low Fire, Time Changer, Clear Weather, Day Counter
@@ -2225,7 +2233,7 @@ function updateOverlay() {
     updMode = false;
     return;
   }
-  $("#updText").textContent = u.state === "installing" ? t("Instalowanie aktualizacji...") : t("Trwa aktualizowanie Clienta, proszę czekać");
+  $("#updText").textContent = u.state === "installing" ? t("Instalowanie aktualizacji... Launcher sam uruchomi się ponownie.") : t("Trwa aktualizowanie Clienta, proszę czekać");
   $("#updBar").style.width = u.progress + "%";
   $("#updPct").textContent = u.progress + "%";
 }
@@ -2385,16 +2393,25 @@ function updInfoText() {
   if (!u.installed) txt += " " + t("Automatyczne aktualizacje działają w wersji z instalatora.");
   $("#updInfo").textContent = txt;
 }
-$("#updCheck").onclick = async () => {
-  $("#updCheck").disabled = true;
+async function checkUpdates(btn) {
+  const lbl = btn.querySelector("span"), old = lbl ? lbl.textContent : null;
+  btn.disabled = true; btn.classList.add("spin");
+  if (lbl) lbl.textContent = t("Sprawdzanie...");
   try {
     const r = await api("/api/app_update/check", {});
     S.app_update = r.app_update; updInfoText();
-    if (r.app_update.version) { updStarted = false; updateOverlay(); }
+    if (r.app_update.version) {
+      if (!r.app_update.installed) toast(t("Dostępna jest wersja {0}.", r.app_update.current) + " " + t("Automatyczne aktualizacje działają w wersji z instalatora."));
+      else if (S.game_running || S.task.running) toast(t("Dostępna jest wersja {0}.", r.app_update.current) + " " + t("Zaktualizuję po zamknięciu gry."));
+      else { updStarted = false; updateOverlay(); }        // pokaże ekran aktualizacji, zainstaluje i sam uruchomi nową wersję
+    }
     else toast(r.app_update.check_error ? t("Nie udało się sprawdzić aktualizacji (brak internetu?).") : t("To najnowsza wersja."), !!r.app_update.check_error);
   } catch (e) { toast(e.message, true); }
-  $("#updCheck").disabled = false;
-};
+  btn.disabled = false; btn.classList.remove("spin");
+  if (lbl) lbl.textContent = old;
+}
+$("#updCheck").onclick = () => checkUpdates($("#updCheck"));
+$("#updTop").onclick = () => checkUpdates($("#updTop"));
 $("#mrBgPick").onclick = () => { bgSlot = "modrinth"; $("#bgIn").click(); };
 $("#mrBgReset").onclick = async () => { await api("/api/background/reset", {slot:"modrinth"}); refresh(); toast("Przywrócono domyślne tło."); };
 

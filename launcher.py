@@ -47,7 +47,7 @@ NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://discord.gg/WxNAUBdmcg"
-WERSJA_CLIENTA = "1.0.0"
+WERSJA_CLIENTA = "1.0.1"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
@@ -3306,9 +3306,9 @@ def main():
     print("Nie zamykaj tego okna, dopóki używasz launchera.")
     want = "--no-window" not in sys.argv
     if "--updated" in sys.argv:
-        # po automatycznej aktualizacji stare okno samo się przeładuje – nowe otwieramy tylko, gdy go nie ma
-        time.sleep(7)
-        want = time.time() - last_ping > 6
+        # po automatycznej aktualizacji zawsze otwieramy nowe okno (stare zginęło razem ze starą wersją;
+        # wcześniej czekaliśmy na "pingi" starego okna, a resztki WebView2 potrafiły je jeszcze wysłać – i okno się nie pokazywało)
+        want = True
     if want and not run_webview():
         open_window()
     while True:                      # okno zamknięte – watchdog zakończy launcher (albo poczeka na grę)
