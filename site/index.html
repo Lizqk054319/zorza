@@ -68,6 +68,11 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#7dffb4,#4aa8ff);-webki
 .count b{font-size:22px;font-weight:850;color:#fff;font-variant-numeric:tabular-nums}
 .count::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
 
+.toast{position:fixed;left:50%;bottom:28px;z-index:60;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:#1d2130;border:1px solid #f5a62366;color:#fff;padding:14px 22px;border-radius:14px;font-weight:600;box-shadow:0 20px 50px #000a;transition:opacity .3s,transform .3s;display:flex;gap:10px;align-items:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast::before{content:"⏳"}
+.btn.wait{background:#2a3148;box-shadow:none;cursor:not-allowed;transform:none}
+
 /* sekcje */
 section{padding:100px 5vw}
 .wrap{max-width:1180px;margin:0 auto}
@@ -311,6 +316,7 @@ footer a:hover{color:#fff}
   <div>Nie jest powiązany z Mojang Studios ani Microsoft.</div>
 </footer>
 
+<div class="toast" id="toast"></div>
 <div class="lb" id="lb"><img alt=""></div>
 
 <script>
@@ -360,7 +366,24 @@ document.querySelectorAll("details").forEach(d=>{
 let pobrania=null;
 function pokaz(){document.querySelectorAll(".count").forEach(c=>{c.hidden=false;c.querySelector(".cnt").textContent=pobrania.toLocaleString("pl-PL")})}
 fetch("/api/licznik").then(r=>r.json()).then(j=>{if(typeof j.pobrania==="number"){pobrania=j.pobrania;pokaz()}}).catch(()=>{});
-document.querySelectorAll("[data-dl]").forEach(a=>a.addEventListener("click",()=>{if(pobrania!==null){pobrania++;pokaz()}}));
+// 120 s przerwy między pobraniami
+const PRZERWA=120,toast=document.getElementById("toast");let tt;
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function zostalo(){const t=parseInt(ls("zora_dl"))||0;return Math.max(0,Math.ceil(PRZERWA-(Date.now()-t)/1000))}
+function powiedz(n){toast.textContent=`Musisz odczekać ${n} s, zanim pobierzesz Zora Client ponownie.`;toast.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove("on"),3500)}
+const btns=[...document.querySelectorAll("[data-dl]")];
+btns.forEach(a=>a.dataset.html=a.innerHTML);
+function odswiez(){const n=zostalo();btns.forEach(a=>{if(n>0){a.classList.add("wait");a.innerHTML=`<svg><use href="#dl"/></svg>Odczekaj ${n} s`}else if(a.classList.contains("wait")){a.classList.remove("wait");a.innerHTML=a.dataset.html}});if(n>0)setTimeout(odswiez,1000)}
+btns.forEach(a=>a.addEventListener("click",e=>{
+  const n=zostalo();
+  if(n>0){e.preventDefault();powiedz(n);return}
+  ls("zora_dl",String(Date.now()));
+  if(pobrania!==null){pobrania++;pokaz()}
+  setTimeout(odswiez,50);
+}));
+const q=new URLSearchParams(location.search).get("czekaj");
+if(q){const n=Math.min(PRZERWA,parseInt(q)||PRZERWA);ls("zora_dl",String(Date.now()-(PRZERWA-n)*1000));powiedz(n);history.replaceState(null,"",location.pathname)}
+odswiez();
 
 const lb=document.getElementById("lb");
 document.querySelectorAll(".gal img").forEach(i=>i.onclick=()=>{lb.firstChild.src=i.src;lb.classList.add("on")});
