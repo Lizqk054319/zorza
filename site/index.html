@@ -31,6 +31,8 @@ nav.s{background:#0b0d16cc;backdrop-filter:blur(12px);border-bottom:1px solid #f
 .btn:hover{transform:translateY(-2px);background:#3a7dff;box-shadow:0 12px 40px #1f6bff66}
 .btn svg{width:20px;height:20px}
 .btn.sm{padding:9px 16px;font-size:14px;border-radius:10px;box-shadow:none}
+.btn.dc{background:#5865f2;box-shadow:none}
+.btn.dc:hover{background:#6d78f5;box-shadow:0 10px 30px #5865f255}
 .btn.big{font-size:19px;padding:17px 34px;border-radius:14px}
 .ghost{display:inline-flex;align-items:center;gap:8px;padding:17px 26px;border-radius:14px;border:1px solid #ffffff26;color:#dfe2ee;font-weight:600;transition:background .2s}
 .ghost:hover{background:#ffffff10}
@@ -54,7 +56,8 @@ nav.s{background:#0b0d16cc;backdrop-filter:blur(12px);border-bottom:1px solid #f
 .hero .in{position:relative;z-index:2;padding:120px 5vw 80px;max-width:760px}
 .tag{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:#b9f5d4;background:#1fe07a1a;border:1px solid #1fe07a40;padding:6px 14px;border-radius:99px;margin-bottom:22px}
 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-h1{font-size:clamp(44px,7vw,84px);font-weight:900;line-height:1;letter-spacing:-1px}
+h1{font-size:clamp(34px,7vw,84px);font-weight:900;line-height:1.02;letter-spacing:-1px}
+h1 span,h1 em{white-space:nowrap}
 h1 em{font-style:normal;background:linear-gradient(90deg,#7dffb4,#4aa8ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{font-size:clamp(17px,1.7vw,20px);color:#cfd2de;margin:22px 0 34px;max-width:580px}
 .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
@@ -64,7 +67,7 @@ h1 em{font-style:normal;background:linear-gradient(90deg,#7dffb4,#4aa8ff);-webki
 section{padding:100px 5vw}
 .wrap{max-width:1180px;margin:0 auto}
 .kick{color:#6fa0ff;font-weight:700;font-size:13px;letter-spacing:3px;text-transform:uppercase}
-h2{font-size:clamp(30px,4vw,44px);font-weight:850;margin:8px 0 14px;letter-spacing:-.5px}
+h2{font-size:clamp(30px,4vw,44px);font-weight:850;margin:8px 0 14px;letter-spacing:-.5px;line-height:1.12}
 .lead{color:var(--muted);font-size:18px;max-width:640px}
 
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:44px}
@@ -87,10 +90,13 @@ h2{font-size:clamp(30px,4vw,44px);font-weight:850;margin:8px 0 14px;letter-spaci
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 
 /* launcher */
-.split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+.split{display:grid;grid-template-columns:1fr;gap:36px}
+.split .list{grid-template-columns:1fr 1fr;column-gap:40px}
 .list{list-style:none;margin-top:26px;display:grid;gap:14px}
 .list li{display:flex;gap:12px;color:#d6d8e2}
 .list li::before{content:"";flex:none;width:22px;height:22px;margin-top:1px;border-radius:50%;background:#1fe07a22 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12l4 4 8-8' fill='none' stroke='%231fe07a' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.shot{border-radius:18px;overflow:hidden;border:1px solid var(--line);box-shadow:0 30px 80px #0008;background:#000}
+.shot img{display:block;width:100%;height:auto}
 .mock{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:16/10;box-shadow:0 30px 80px #0008;
   background:linear-gradient(180deg,#0b0d1f 0%,#1a1736 38%,#4a2340 58%,#8a3a3a 66%,#241a2e 70%,#0e1220 100%)}
 .mock .side{position:absolute;left:0;top:0;bottom:0;width:12%;background:#0f0f11ee;display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:16px}
@@ -100,6 +106,15 @@ h2{font-size:clamp(30px,4vw,44px);font-weight:850;margin:8px 0 14px;letter-spaci
 .mock .mc .brand b{font-size:clamp(14px,2vw,22px)}
 .mock .play{margin-top:14px;display:inline-block;background:var(--blue);border-radius:10px;padding:10px 34px;font-weight:800;font-size:14px}
 .mock .aurora{left:30%}
+
+/* mojang */
+.verify{display:grid;grid-template-columns:1fr;gap:30px;background:linear-gradient(135deg,#13251d,#131a2c);border:1px solid #1fe07a33;border-radius:24px;padding:44px}
+.badge{display:inline-flex;align-items:center;gap:10px;font-weight:800;color:#b9f5d4;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+.badge svg{width:26px;height:26px}
+.verify h2{margin-top:12px}
+.verify .lead{max-width:760px}
+.mail{border-radius:14px;overflow:hidden;border:1px solid #ffffff22;background:#fff;box-shadow:0 20px 60px #0009}
+.mail img{display:block;width:100%;height:auto}
 
 /* wersje */
 .vers{display:flex;flex-wrap:wrap;gap:10px;margin-top:36px}
@@ -113,7 +128,13 @@ summary{cursor:pointer;font-weight:700;font-size:17px;list-style:none;display:fl
 summary::-webkit-details-marker{display:none}
 summary::after{content:"+";color:#6fa0ff;font-size:22px;line-height:1;transition:transform .2s}
 details[open] summary::after{transform:rotate(45deg)}
-details p{color:var(--muted);margin-top:10px}
+details{transition:border-color .25s,background .25s}
+details:hover{border-color:#3b4a74}
+details[open]{border-color:#3b4a74;background:var(--card2)}
+details .ans{overflow:hidden;transition:height .38s cubic-bezier(.2,.7,.2,1),opacity .38s}
+details p{color:#b4b7c6;margin-top:12px;font-size:16px}
+details p+p{margin-top:8px}
+details ul{color:#b4b7c6;margin:10px 0 0 20px;display:grid;gap:4px}
 
 /* końcówka */
 .final{text-align:center;padding:110px 5vw;position:relative;overflow:hidden}
@@ -123,12 +144,14 @@ details p{color:var(--muted);margin-top:10px}
 footer{border-top:1px solid var(--line);padding:30px 5vw;color:#777b8c;font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
 footer a:hover{color:#fff}
 
-.rv{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
-.rv.on{opacity:1;transform:none}
+.rv{opacity:0;transform:translateY(40px) scale(.98);filter:blur(4px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1),filter 1s;transition-delay:var(--d,0s)}
+.rv.on{opacity:1;transform:none;filter:none}
 
 @media (max-width:860px){
   .links a:not(.btn){display:none}
-  .split,.grid{grid-template-columns:1fr}
+  .split,.grid,.verify,.split .list{grid-template-columns:1fr}
+  .verify{padding:26px}
+  .btn.dc span{display:none}
   .gal{grid-template-columns:1fr;grid-auto-rows:200px}
   .gal figure:first-child{grid-row:span 1}
   section{padding:70px 6vw}
@@ -144,6 +167,7 @@ footer a:hover{color:#fff}
     <path d="M8 50c8-10 16-13 24-8s16 1 24-10" fill="none" stroke="url(#lg)" stroke-width="4" stroke-linecap="round" opacity=".6"/>
     <path d="M44 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff"/>
   </symbol>
+  <symbol id="discord" viewBox="0 0 24 24"><path fill="currentColor" d="M20.3 4.4A19.6 19.6 0 0 0 15.4 3l-.6 1.3a18 18 0 0 0-5.6 0L8.6 3a19.5 19.5 0 0 0-4.9 1.5C.6 9.1-.3 13.6.1 18.1a19.8 19.8 0 0 0 6 3l1.3-2.1a12.8 12.8 0 0 1-2-1l.5-.4a14 14 0 0 0 12.2 0l.5.4a12.7 12.7 0 0 1-2 1l1.3 2.1a19.7 19.7 0 0 0 6-3c.5-5.2-.9-9.7-3.6-13.7zM8 15.4c-1.2 0-2.2-1.1-2.2-2.4S6.8 10.6 8 10.6s2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm8 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></symbol>
   <symbol id="dl" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
@@ -153,8 +177,10 @@ footer a:hover{color:#fff}
     <a href="#funkcje">Funkcje</a>
     <a href="#galeria">Galeria</a>
     <a href="#launcher">Launcher</a>
+    <a href="#wersje">Wersje</a>
     <a href="#faq">FAQ</a>
-    <a class="btn sm" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZorzaSetup.exe"><svg><use href="#dl"/></svg>Pobierz</a>
+    <a class="btn sm" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz</a>
+    <a class="btn sm dc" href="https://dc.gg/kosamcnet" target="_blank" rel="noopener"><svg><use href="#discord"/></svg><span>Discord</span></a>
   </div>
 </nav>
 
@@ -164,10 +190,10 @@ footer a:hover{color:#fff}
   <div class="shade"></div>
   <div class="in">
     <div class="tag">Darmowy · Minecraft Java 1.20.1 – 1.21.11</div>
-    <h1>Graj lepiej z<br><em>Zora Client</em></h1>
-    <p>Launcher i klient do Minecrafta w jednym. Freelook, Motion Blur, własne hitboxy, edytowalny HUD i więcej FPS. Wszystko gotowe po jednym kliknięciu.</p>
+    <h1><span>Graj lepiej z</span><br><em>Zora Client</em></h1>
+    <p>Launcher i klient do Minecrafta w jednym. Freelook, Motion Blur, Custom Hitboxes, HUD Editor i dużo więcej FPS. Wszystko gotowe po jednym kliknięciu.</p>
     <div class="cta">
-      <a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZorzaSetup.exe"><svg><use href="#dl"/></svg>Pobierz dla Windows</a>
+      <a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz dla Windows</a>
       <a class="ghost" href="#funkcje">Zobacz funkcje</a>
     </div>
     <div class="note">Windows 10/11 · Wymaga konta Microsoft z kupionym Minecraftem · Aktualizuje się sam</div>
@@ -180,15 +206,31 @@ footer a:hover{color:#fff}
     <h2>Wszystko, czego potrzebujesz w grze</h2>
     <p class="lead">Każdy moduł włączysz i ustawisz pod siebie w menu pod prawym Shiftem.</p></div>
     <div class="grid">
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></div><h3>Freelook</h3><p>Rozglądaj się dookoła bez zmiany kierunku biegu.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4M5 7h8M5 17h8M13 12h8"/></svg></div><h3>Motion Blur</h3><p>Płynne rozmycie ruchu kamery z regulowaną siłą.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 9h14"/></svg></div><h3>Własne hitboxy</h3><p>Hitboxy graczy w twoim kolorze i grubości.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4M7 12h7M15 16h2"/></svg></div><h3>Edytowalny HUD</h3><p>Zegar, ping, FPS, prędkość, zasięg, combo, zbroja i licznik itemów. Przesuwasz je, gdzie chcesz.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Życie graczy</h3><p>Serduszka nad głowami innych graczy.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></svg></div><h3>Efekty</h3><p>Smugi, kręgi przy skoku i cząsteczki w powietrzu.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/></svg></div><h3>Freelook</h3><p>Rozglądaj się dookoła bez zmiany kierunku biegu. Idealne do PvP i budowania.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 12h4M5 7h8M5 17h8M13 12h8"/></svg></div><h3>Motion Blur</h3><p>Płynne rozmycie ruchu kamery z regulowaną siłą. Gra wygląda jak na nagraniu.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 9h14"/></svg></div><h3>Custom Hitboxes</h3><p>Hitboxy graczy w twoim kolorze i grubości. Widzisz dokładnie, gdzie trafiasz.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4M7 12h7M15 16h2"/></svg></div><h3>HUD Editor</h3><p>FPS, CPS, ping, zegar, prędkość, zasięg, combo, zbroja i licznik itemów. Przeciągasz i skalujesz je myszką.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg></div><h3>Player Health</h3><p>Serduszka nad głowami innych graczy, więc od razu wiesz, kto ma mało życia.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M19 15l1 2.5 2.5 1-2.5 1L19 22l-1-2.5-2.5-1 2.5-1z"/></svg></div><h3>Effects</h3><p>Smugi za graczem, kręgi przy skoku i cząsteczki w powietrzu, a wszystko z wyborem kolorów.</p></div>
       <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/></svg></div><h3>Zoom</h3><p>Płynne przybliżenie z regulacją kółkiem myszy.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>Więcej FPS</h3><p>Sodium, Lithium, EntityCulling i inne optymalizacje są wgrane od razu.</p></div>
-      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Ciemne GUI</h3><p>Ciemny ekwipunek, własny hotbar i odświeżone menu.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3>More FPS</h3><p>Sodium, Lithium, EntityCulling, ImmediatelyFast i inne optymalizacje są wgrane od razu.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div><h3>Black GUI</h3><p>Czarny ekwipunek, skrzynie i przyciski, własny hotbar i odświeżone menu.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.6.8 2.7 2.6 3 5.2"/></svg></div><h3>Profiles</h3><p>Przenieś mody, paczki i ustawienia z innego clienta lub launchera jednym kliknięciem.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/></svg></div><h3>Modrinth Build</h3><p>Wyszukuj mody, paczki tekstur i shadery z Modrinth i dodawaj je prosto do swoich profili.</p></div>
+      <div class="f rv"><div class="ic"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></svg></div><h3>Auto Update</h3><p>Launcher i client aktualizują się same. Zawsze masz najnowszą wersję.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="mojang" style="padding-top:20px">
+  <div class="wrap">
+    <div class="verify rv">
+      <div>
+        <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="#1fe07a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l3 2.2 3.7-.2 1.1 3.5 3 2.2-1.2 3.5 1.2 3.5-3 2.2-1.1 3.5-3.7-.2L12 24l-3-2.2-3.7.2-1.1-3.5-3-2.2L2.4 12 1.2 8.5l3-2.2L5.3 2.8 9 3z" transform="scale(.92) translate(1 0)"/><path d="M8 12.5l2.7 2.7L16.5 9.5"/></svg>Mojang Studios</div>
+        <h2>Oficjalnie zatwierdzone przez Mojang Studios</h2>
+        <p class="lead">Mojang sprawdził Zora Client i dodał go do listy zaufanych aplikacji, które mogą logować graczy przez konto Microsoft. Twoje logowanie przechodzi przez oficjalną drogę Microsoftu.</p>
+      </div>
+      <div class="mail"><img src="img/mojang.png" alt="Wiadomość od Mojang Studios o zatwierdzeniu aplikacji" loading="lazy"></div>
     </div>
   </div>
 </section>
@@ -198,11 +240,11 @@ footer a:hover{color:#fff}
     <div class="rv"><div class="kick">Galeria</div>
     <h2>Tak to wygląda w grze</h2></div>
     <div class="gal rv">
-      <figure><img src="img/all.jpg" alt="Wszystkie moduły" loading="lazy"><figcaption>Wszystkie moduły włączone</figcaption></figure>
-      <figure><img src="img/menu.jpg" alt="Menu modułów" loading="lazy"><figcaption>Menu modułów</figcaption></figure>
-      <figure><img src="img/hud.jpg" alt="HUD" loading="lazy"><figcaption>HUD</figcaption></figure>
-      <figure><img src="img/effects.jpg" alt="Efekty" loading="lazy"><figcaption>Efekty</figcaption></figure>
-      <figure><img src="img/inventory.jpg" alt="Ciemny ekwipunek" loading="lazy"><figcaption>Ciemny ekwipunek</figcaption></figure>
+      <figure><img src="img/title.jpg" alt="Menu główne z Zora Mods" loading="lazy"><figcaption>Menu główne</figcaption></figure>
+      <figure><img src="img/modmenu.jpg" alt="Mod Menu" loading="lazy"><figcaption>Mod Menu</figcaption></figure>
+      <figure><img src="img/hudedit.jpg" alt="HUD Editor" loading="lazy"><figcaption>HUD Editor</figcaption></figure>
+      <figure><img src="img/effects.jpg" alt="Efekty" loading="lazy"><figcaption>Effects</figcaption></figure>
+      <figure><img src="img/inventory.jpg" alt="Black GUI" loading="lazy"><figcaption>Black GUI</figcaption></figure>
     </div>
   </div>
 </section>
@@ -217,16 +259,11 @@ footer a:hover{color:#fff}
         <li>Logowanie przez konto Microsoft. Hasło wpisujesz tylko na stronie Microsoftu.</li>
         <li>Przeglądarka Modrinth: mody, paczki tekstur i shadery na jedno kliknięcie.</li>
         <li>Profile z własną wersją, RAM-em i osobnym folderem gry.</li>
-        <li>Import profili z innych launcherów.</li>
+        <li>Import profili, modów i ustawień z innych launcherów i clientów.</li>
         <li>Skin 3D, Discord Rich Presence i własne tło.</li>
       </ul>
     </div>
-    <div class="mock rv">
-      <div class="stars"></div><div class="aurora"></div>
-      <svg class="trees" id="trees2" viewBox="0 0 1600 400" preserveAspectRatio="none"></svg>
-      <div class="side"><i></i><i></i><i></i><i></i></div>
-      <div class="mc"><div class="brand"><svg class="lg"><use href="#logo"/></svg><span><b>ZORA</b><i>CLIENT</i></span></div><div class="play">GRAJ</div></div>
-    </div>
+    <div class="shot rv"><img src="img/launcher.jpg" alt="Launcher Zora Client" loading="lazy"></div>
   </div>
 </section>
 
@@ -234,7 +271,7 @@ footer a:hover{color:#fff}
   <div class="wrap rv">
     <div class="kick">Wersje</div>
     <h2>Działa na 18 wersjach</h2>
-    <p class="lead">Od 1.20.1 do 1.21.11, każda testowana automatycznie.</p>
+    <p class="lead">Od 1.20.1 do 1.21.11. Każda wersja przechodzi automatyczne testy przy każdej aktualizacji.</p>
     <div class="vers" id="vers"></div>
   </div>
 </section>
@@ -243,12 +280,15 @@ footer a:hover{color:#fff}
   <div class="wrap">
     <div class="rv"><div class="kick">FAQ</div><h2>Częste pytania</h2></div>
     <div class="faq rv">
-      <details><summary>Czy Zora Client jest darmowy?</summary><p>Tak, całkowicie. Nie ma płatnych funkcji ani reklam.</p></details>
-      <details><summary>Czy potrzebuję kupionego Minecrafta?</summary><p>Tak. Logujesz się kontem Microsoft, na którym masz kupiony Minecraft: Java Edition.</p></details>
-      <details><summary>Czy to bezpieczne?</summary><p>Logowanie odbywa się na oficjalnej stronie Microsoftu, więc launcher nie widzi twojego hasła. Zapisuje tylko nick i zaszyfrowany token logowania na twoim komputerze.</p></details>
-      <details><summary>Czy dostanę bana na serwerze?</summary><p>Moduły klienta to rzeczy wizualne i HUD, podobne do tych w Lunarze czy Featherze. Zawsze sprawdź jednak regulamin serwera, na którym grasz.</p></details>
-      <details><summary>Jak otworzyć menu modułów?</summary><p>W grze naciśnij prawy Shift.</p></details>
-      <details><summary>Windows pokazuje ostrzeżenie przy instalacji</summary><p>To normalne przy małych projektach bez płatnego certyfikatu. Kliknij „Więcej informacji”, a potem „Uruchom mimo to”.</p></details>
+      <details><summary>Czy Zora Client jest darmowy?</summary><div class="ans"><p>Tak, całkowicie. Nie ma płatnych funkcji, subskrypcji ani reklam. Pobierasz, instalujesz i grasz.</p></div></details>
+      <details><summary>Czy potrzebuję kupionego Minecrafta?</summary><div class="ans"><p>Tak. Logujesz się kontem Microsoft, na którym masz kupiony <b>Minecraft: Java Edition</b>. Zora Client nie obsługuje kont non-premium.</p></div></details>
+      <details><summary>Czy to bezpieczne?</summary><div class="ans"><p>Tak. Logowanie odbywa się na <b>oficjalnej stronie Microsoftu</b>, więc launcher nigdy nie widzi twojego e-maila ani hasła.</p><p>Na twoim komputerze zapisywany jest tylko nick, UUID i zaszyfrowany token logowania. Nic nie jest wysyłane nigdzie poza Microsoft, Mojang i Modrinth.</p></div></details>
+      <details><summary>Czy dostanę bana na serwerze?</summary><div class="ans"><p>Moduły Zora Client to rzeczy wizualne i HUD, podobne do tych w Lunar Client czy Feather. Nie ma tu żadnych cheatów.</p><p>Każdy serwer ma jednak swój regulamin, więc jeśli nie masz pewności, sprawdź go przed grą.</p></div></details>
+      <details><summary>Na jakich wersjach działa?</summary><div class="ans"><p>Na wszystkich od <b>1.20.1</b> do <b>1.21.11</b>, łącznie 18 wersji. Każda wersja jest automatycznie testowana przy każdej aktualizacji.</p></div></details>
+      <details><summary>Jak otworzyć menu modułów?</summary><div class="ans"><p>W grze naciśnij <b>prawy Shift</b>. Otworzy się Mod Menu, w którym włączysz i ustawisz każdy moduł.</p><p>HUD Editor, czyli przesuwanie elementów na ekranie, otworzysz z tego samego menu.</p></div></details>
+      <details><summary>Czy mogę przenieść swoje mody z innego clienta?</summary><div class="ans"><p>Tak. W zakładce profili wybierz import, a launcher sam znajdzie twoje profile z innych launcherów i clientów. Przeniesie mody, paczki zasobów, shadery i ustawienia.</p></div></details>
+      <details><summary>Windows pokazuje ostrzeżenie przy instalacji</summary><div class="ans"><p>To normalne przy małych, darmowych projektach bez płatnego certyfikatu. Kliknij <b>„Więcej informacji”</b>, a potem <b>„Uruchom mimo to”</b>.</p></div></details>
+      <details><summary>Jak zaktualizować Zora Client?</summary><div class="ans"><p>Nie musisz nic robić. Launcher sam sprawdza aktualizacje i instaluje nową wersję, a client w grze aktualizuje się przy starcie.</p></div></details>
     </div>
   </div>
 </section>
@@ -256,7 +296,7 @@ footer a:hover{color:#fff}
 <div class="final">
   <h2 class="rv">Gotowy na grę?</h2>
   <p class="lead rv" style="margin:0 auto;position:relative">Pobierz Zora Client i wejdź do gry w kilka minut.</p>
-  <div class="cta rv"><a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZorzaSetup.exe"><svg><use href="#dl"/></svg>Pobierz za darmo</a></div>
+  <div class="cta rv"><a class="btn big" href="https://github.com/Lizqk054319/zorza/releases/download/app-latest/ZoraClient.exe"><svg><use href="#dl"/></svg>Pobierz za darmo</a></div>
 </div>
 
 <footer>
@@ -275,7 +315,7 @@ function trees(id){
    `<path d="M0 250 L200 170 L380 230 L560 120 L760 220 L980 150 L1200 230 L1400 170 L1600 220 L1600 400 L0 400Z" fill="#1d1830"/>
     <path d="${p} L1600 400 Z" fill="#0b0f19"/><rect y="330" width="1600" height="70" fill="#0d1422"/>`;
 }
-trees("trees");trees("trees2");
+trees("trees");
 
 const V=["1.20.1","1.20.2","1.20.3","1.20.4","1.20.5","1.20.6","1.21","1.21.1","1.21.2","1.21.3","1.21.4","1.21.5","1.21.6","1.21.7","1.21.8","1.21.9","1.21.10","1.21.11"];
 document.getElementById("vers").innerHTML=V.map((v,i)=>`<span class="${i==V.length-1?"new":""}">${v}</span>`).join("");
@@ -285,6 +325,29 @@ addEventListener("scroll",()=>nav.classList.toggle("s",scrollY>40),{passive:true
 
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("on");io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".rv").forEach(el=>io.observe(el));
+document.querySelectorAll(".grid,.faq").forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty("--d",(i%3)*0.08+"s")));
+
+document.querySelectorAll("details").forEach(d=>{
+  const ans=d.querySelector(".ans"),sum=d.querySelector("summary");
+  sum.addEventListener("click",e=>{
+    e.preventDefault();
+    if(d.dataset.busy)return; d.dataset.busy=1;
+    if(!d.open){
+      d.open=true; const h=ans.scrollHeight;
+      ans.style.height="0px"; ans.style.opacity="0";
+      requestAnimationFrame(()=>{ans.style.height=h+"px";ans.style.opacity="1";});
+    }else{
+      ans.style.height=ans.scrollHeight+"px";
+      requestAnimationFrame(()=>{ans.style.height="0px";ans.style.opacity="0";});
+    }
+    ans.addEventListener("transitionend",function f(ev){
+      if(ev.propertyName!=="height")return;
+      ans.removeEventListener("transitionend",f);
+      if(ans.style.height==="0px")d.open=false;
+      ans.style.height="";ans.style.opacity="";delete d.dataset.busy;
+    });
+  });
+});
 
 const lb=document.getElementById("lb");
 document.querySelectorAll(".gal img").forEach(i=>i.onclick=()=>{lb.firstChild.src=i.src;lb.classList.add("on")});
