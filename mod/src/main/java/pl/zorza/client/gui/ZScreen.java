@@ -44,6 +44,10 @@ public abstract class ZScreen extends Screen {
 
     @Override
     public final void render(DrawContext ctx, int mx, int my, float delta) {
+        // 1.20.1: Screen.render nie rysuje tła (od 1.20.2 robi to sam) – bez tego prześwitywało menu główne
+        //#if MC < 1.20.2
+        //$$ renderBackground(ctx);
+        //#endif
         super.render(ctx, mx, my, delta);
         updateScale();
         R.pxPerUnit = gs;

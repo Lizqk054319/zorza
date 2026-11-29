@@ -44,8 +44,14 @@ jobs:
         run: |
           pip install --quiet pillow
           (cd mod && gradle --no-daemon -q help > /dev/null)
-          JAR=$(find ~/.gradle/caches/fabric-loom -path "*${{ matrix.mc }}*" -name "minecraft-client.jar" | head -1)
-          [ -z "$JAR" ] && JAR=$(find ~/.gradle/caches/fabric-loom -name "minecraft-client.jar" | head -1)
+          # dokładnie ta wersja (po id z version.json) – "*1.21.1*" łapało też 1.21.11, a "*1.21*" – 1.21.4
+          JAR=""
+          for j in $(find ~/.gradle/caches/fabric-loom -name "minecraft-client.jar"); do
+            id=$(unzip -p "$j" version.json 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])' 2>/dev/null)
+            if [ "$id" = "${{ matrix.mc }}" ]; then JAR="$j"; break; fi
+          done
+          [ -z "$JAR" ] && { echo "Nie znaleziono minecraft-client.jar dla ${{ matrix.mc }}"; exit 1; }
+          echo "Jar: $JAR"
           python3 tools/dark_gui.py "$JAR" mod/src/main/resources/resourcepacks/zora_dark_gui
       - name: Sygnatury klas (do przenoszenia między wersjami)
         run: tools/sigs.sh /tmp/shots/sigs "${{ matrix.mc }}" || true
@@ -63,7 +69,8 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
         run: |
           # serwery GitHuba bywają wolne – przy "Timeout loading world" próbujemy jeszcze raz
-          for i in 1 2; do
+          set -o pipefail      # bez tego "| tee" ukrywał błąd gry i test zawsze "przechodził"
+          for i in 1 2 3; do
             xvfb-run -a -s "-screen 0 1920x1080x24" gradle runClientGameTest --no-daemon --stacktrace 2>&1 | tee /tmp/gt.log && exit 0
             grep -q "Timeout loading world" /tmp/gt.log || exit 1
             echo "Świat nie zdążył się wczytać – ponawiam"
