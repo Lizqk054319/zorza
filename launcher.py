@@ -45,9 +45,10 @@ NAZWA_DISCORD = "Zora Client"    # tak ma się nazywać aplikacja w Discord Deve
 DOMYSLNA_WERSJA = "1.21.4"         # wersja pierwszego profilu
 NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
+STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://discord.gg/WxNAUBdmcg"
-WERSJA_CLIENTA = "1.0.2"
+WERSJA_CLIENTA = "1.0.3"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
@@ -2377,7 +2378,7 @@ class DiscordRPC:
             act = {"details": L[3], "state": f"{L[4]}: {get_profile()['name']}",
                    "timestamps": {"start": self.launcher_start}}
         act["assets"] = {"large_image": "logo", "large_text": NAZWA_DISCORD}
-        act["buttons"] = [{"label": f"{L[5]} {NAZWA_DISCORD}", "url": GITHUB_URL},
+        act["buttons"] = [{"label": f"{L[5]} {NAZWA_DISCORD}", "url": STRONA_URL},
                           {"label": "Discord", "url": DISCORD_INVITE}]
         return act
 
