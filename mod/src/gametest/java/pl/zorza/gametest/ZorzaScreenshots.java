@@ -151,6 +151,27 @@ public class ZorzaScreenshots implements FabricClientGameTest {
             context.waitTicks(5);
             context.takeScreenshot("24b-bars-hidden");
             context.runOnClient(client -> Modules.HIDE_BARS.enabled = false);
+            // Mini Items: mniejszy przedmiot w prawej ręce, jeszcze mniejszy w lewej
+            sp.getServer().runCommand("item replace entity @a weapon.offhand with minecraft:totem_of_undying");
+            context.runOnClient(client -> {
+                Modules.VIEW_MODEL.enabled = false;
+                Modules.MINI_ITEMS.enabled = true;
+                Modules.MINI_ITEMS.right.value = 0.5;
+                Modules.MINI_ITEMS.left.value = 0.35;
+            });
+            context.waitTicks(10);
+            context.takeScreenshot("25-mini-items");
+            context.runOnClient(client -> client.setScreen(new ModMenuScreen(Modules.MINI_ITEMS)));
+            context.waitTicks(30);
+            context.takeScreenshot("26a-mini-items-right");
+            context.runOnClient(client -> Modules.MINI_ITEMS.edit.value = "Left hand");
+            context.waitTicks(10);
+            context.takeScreenshot("26b-mini-items-left");
+            context.runOnClient(client -> {
+                client.setScreen(null);
+                Modules.MINI_ITEMS.enabled = false;
+                Modules.VIEW_MODEL.enabled = true;
+            });
             sp.getServer().runCommand("gamemode creative @a");
             context.runOnClient(client -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player)));
             context.waitTicks(20);
