@@ -47,10 +47,15 @@ NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://discord.gg/WxNAUBdmcg"
-WERSJA_CLIENTA = "0.9.7"
+WERSJA_CLIENTA = "0.9.8"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("0.9.8", [
+        "Ciemny ekwipunek i czcionka znowu działają na 1.21.9 – 1.21.11",
+        "Strona Zora Client w przeglądarce nie podpina się już pod ikonkę launchera na pasku zadań",
+        "Instalator nazywa się teraz ZoraClient.exe",
+    ]),
     ("0.9.7", [
         "Gra startuje w dużym, zmaksymalizowanym oknie (nie pełny ekran)",
         "W grze: banery i napisy serwerów na przyciskach, Motion Blur i Custom Hitboxes na nowszych wersjach",
@@ -3095,6 +3100,26 @@ def set_window_identity():
         fmt = "9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"
         iid = guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99")
         HRESULT = ctypes.c_long
+        kernel32 = ctypes.windll.kernel32
+        me = os.getpid()
+
+        def own_window(hwnd):
+            pid = wintypes.DWORD()
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            if pid.value == me:
+                return True
+            h = kernel32.OpenProcess(0x1000, False, pid.value)       # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return False
+            try:
+                n = wintypes.DWORD(1024)
+                path = ctypes.create_unicode_buffer(1024)
+                if not kernel32.QueryFullProcessImageNameW(h, 0, path, ctypes.byref(n)):
+                    return False
+                return Path(path.value).name.lower() == "msedge.exe"
+            finally:
+                kernel32.CloseHandle(h)
+
         done = set()
         start = time.time()
         warned = False
@@ -3111,7 +3136,8 @@ def set_window_identity():
                     user32.GetWindowTextW(hwnd, buf, 256)
                     cls = ctypes.create_unicode_buffer(64)
                     user32.GetClassNameW(hwnd, cls, 64)
-                    if buf.value.startswith(NAZWA_LAUNCHERA) and cls.value.startswith("Chrome_WidgetWin"):
+                    # tylko nasze okno: dokładny tytuł + proces launchera albo Edge (strona Zora Client w Brave/Chrome ma podobny tytuł)
+                    if buf.value == NAZWA_LAUNCHERA and cls.value.startswith("Chrome_WidgetWin") and own_window(hwnd):
                         found.append(hwnd)
                 return True
             user32.EnumWindows(cb, 0)
@@ -3215,8 +3241,8 @@ def do_app_update():
         app_update.update(state="downloading", progress=0, error=None)
         folder = DATA_DIR / "aktualizacja"
         folder.mkdir(exist_ok=True)
-        dest = folder / "ZorzaSetup.exe"
-        with requests.get(APP_RELEASE + "ZorzaSetup.exe", headers=UA, stream=True, timeout=60) as r:
+        dest = folder / "ZoraClient.exe"
+        with requests.get(APP_RELEASE + "ZoraClient.exe", headers=UA, stream=True, timeout=60) as r:
             r.raise_for_status()
             total = int(r.headers.get("content-length") or 0)
             done = 0

@@ -55,15 +55,24 @@ def main(jar, out):
                 (out / mcmeta).write_bytes(z.read(mcmeta))
             n += 1
     fmt = pack_format(jar)
-    (out / "pack.mcmeta").write_text('{"pack": {"pack_format": %d, "description": "Zora Client – ciemny ekwipunek"}}' % fmt)
+    (out / "pack.mcmeta").write_text(mcmeta_json(fmt, "Zora Client – ciemny ekwipunek"))
     # paczka z czcionką też musi mieć format tej wersji gry, inaczej starsze wersje uznają ją za niepasującą
     font = out.parent / "zora_font" / "pack.mcmeta"
     if font.exists():
-        font.write_text('{"pack": {"pack_format": %d, "description": "Zora Client – gładka czcionka Inter w całej grze"}}' % fmt)
+        font.write_text(mcmeta_json(fmt, "Zora Client – gładka czcionka Inter w całej grze"))
     print("pack_format", fmt)
     print(f"Ciemne tekstury: {n}")
 
 
+
+
+def mcmeta_json(fmt, desc):
+    """Od 1.21.9 (format 65+) gra wymaga min_format/max_format – samo pack_format jest pomijane i paczka nie działa."""
+    pack = {"pack_format": fmt, "description": desc}
+    if fmt >= 65:
+        pack["min_format"] = fmt
+        pack["max_format"] = fmt
+    return json.dumps({"pack": pack}, ensure_ascii=False)
 
 
 def pack_format(jar):

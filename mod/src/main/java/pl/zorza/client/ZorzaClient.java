@@ -61,6 +61,13 @@ public class ZorzaClient implements ClientModInitializer {
             } catch (Throwable t) {
                 LOG.warn("Nie udało się zmaksymalizować okna", t);
             }
+            // "Styl: WŁ" ma zawsze iść w parze z ciemnym ekwipunkiem (paczka mogła zostać wyłączona np. przez import options.txt)
+            try {
+                if (pl.zorza.client.modules.MenuSettings.styled() && Packs.exists(Packs.DARK) && !Packs.enabled(Packs.DARK))
+                    Packs.set(true, Packs.DARK);
+            } catch (Throwable t) {
+                LOG.warn("Nie udało się włączyć ciemnego ekwipunku", t);
+            }
         });
         //#if MC < 1.21.4
         //$$ SmokeTest.init();
