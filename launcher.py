@@ -48,7 +48,7 @@ PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
 STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://dc.gg/kosamcnet"
-WERSJA_CLIENTA = "1.0.6"
+WERSJA_CLIENTA = "1.0.7"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
@@ -1071,7 +1071,7 @@ def do_play(pid):
     discord.update()
 
     def reader(pr):
-        tail = collections.deque(maxlen=600)
+        tail = collections.deque(maxlen=1200)
         for line in pr.stdout:
             line = line.rstrip()
             log(line)
@@ -1179,6 +1179,16 @@ def diagnose_crash(p, lines):
         if m:
             culprit = (m.group(1), m.group(1))
             reason = f"Mod {m.group(1)} nie działa na tej wersji gry."
+    if not culprit:
+        # mod wywala się przy starcie ("provided by 'kindscrystaloptimizer'") – zwykle wersja pod inną grę
+        m = re.search(r"Could not execute entrypoint stage '\w+' due to errors, provided by '([^']+)'", text)
+        if m:
+            mid = m.group(1)
+            nm = re.search(r"^\s+" + re.escape(mid) + r": (.+)$", text, re.M)
+            name = nm.group(1).strip() if nm else mid
+            culprit = (mid, name)
+            reason = (f"Mod {name} wywala grę przy starcie – pewnie jest zrobiony pod inną wersję Minecrafta. "
+                      f"Wyłącz go w modach profilu albo pobierz wersję pod tę grę.")
     if not culprit:
         if "UnsupportedClassVersionError" in text:
             reason = "Któryś mod potrzebuje nowszej Javy niż ta wersja gry."
