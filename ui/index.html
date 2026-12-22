@@ -163,6 +163,21 @@ select.sort{height:58px;border-radius:16px;background:#1b1b1f;border:1px solid #
 .acc:hover{background:var(--card2)}
 .acc img{width:72px;height:72px;border-radius:12px;image-rendering:pixelated;background:#2b2b31}
 .acc .t{font-size:22px;font-weight:600}
+.acc{border:1px solid transparent;transition:background .18s,border-color .18s}
+.acc.act{border-color:color-mix(in srgb,var(--blue) 65%,transparent);background:color-mix(in srgb,var(--blue) 9%,var(--card))}
+.acc .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.tag2{white-space:nowrap;font-size:11.5px;font-weight:700;letter-spacing:.6px;padding:3px 9px;border-radius:7px;background:#ffffff12;color:#c9c9d1}
+.tag2.on{background:color-mix(in srgb,var(--blue) 25%,transparent);color:color-mix(in srgb,var(--blue) 45%,#fff)}
+.tag2.bad{background:#ff4d4d26;color:#ff9c9c}
+.acc .re{height:42px;padding:0 16px;border-radius:12px;font-size:15px;background:var(--blue);color:#fff;font-weight:600;white-space:nowrap}
+.msw{text-align:center;padding:14px 0 4px}
+.msw b{display:block;font-size:20px;margin-bottom:8px}
+.msw p{color:var(--muted);font-size:16px;line-height:1.5}
+.msw .dots{display:flex;justify-content:center;gap:8px;margin-bottom:20px}
+.msw .dots i{width:10px;height:10px;border-radius:50%;background:var(--blue);animation:msdot 1.2s ease-in-out infinite}
+.msw .dots i:nth-child(2){animation-delay:.15s}.msw .dots i:nth-child(3){animation-delay:.3s}
+@keyframes msdot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-6px)}}
+#pmenu .it img.mh2{width:34px;height:34px;border-radius:8px;image-rendering:pixelated;background:#2b2b31;flex:none}
 .acc .s{color:var(--muted);font-size:15px;margin-top:2px}
 .note{color:var(--muted);font-size:15px;margin-top:auto;padding-top:22px;border-top:1px solid #ffffff12}
 
@@ -791,6 +806,38 @@ const mhead = (title, back) => `<div class="mh">${back ? `<button class="back" d
 function confirmBtn(b, label) { if (b.dataset.sure) return true; b.dataset.sure = 1; const old = b.innerHTML; b.innerHTML = label; setTimeout(() => { delete b.dataset.sure; b.innerHTML = old; }, 3000); return false; }
 
 const I18N_RAW = `
+AKTYWNE|ACTIVE|AKTIV|АКТИВНИЙ|ACTIVA
+KONTA|ACCOUNTS|KONTEN|АКАУНТИ|CUENTAS
+SESJA WYGASŁA|SESSION EXPIRED|SITZUNG ABGELAUFEN|СЕСІЯ ЗАКІНЧИЛАСЯ|SESIÓN CADUCADA
+Sesja wygasła|Session expired|Sitzung abgelaufen|Сесія закінчилася|Sesión caducada
+Aktywne konto|Active account|Aktives Konto|Активний акаунт|Cuenta activa
+Zaloguj ponownie|Sign in again|Erneut anmelden|Увійти знову|Iniciar sesión de nuevo
+Zarządzaj kontami|Manage accounts|Konten verwalten|Керувати акаунтами|Gestionar cuentas
+Zmień nick na minecraft.net|Change name on minecraft.net|Namen auf minecraft.net ändern|Змінити нік на minecraft.net|Cambiar nombre en minecraft.net
+Czy na pewno chcesz usunąć konto {0} z launchera?|Remove account {0} from the launcher?|Konto {0} aus dem Launcher entfernen?|Видалити акаунт {0} з лаунчера?|¿Quitar la cuenta {0} del launcher?
+Twoje konto Microsoft i Minecraft zostają bez zmian. Możesz zalogować się ponownie w każdej chwili.|Your Microsoft and Minecraft account stay unchanged. You can sign in again anytime.|Dein Microsoft- und Minecraft-Konto bleiben unverändert. Du kannst dich jederzeit wieder anmelden.|Твій акаунт Microsoft і Minecraft не змінюється. Увійти знову можна будь-коли.|Tu cuenta de Microsoft y Minecraft no cambia. Puedes volver a iniciar sesión cuando quieras.
+Logowanie Microsoft|Microsoft sign-in|Microsoft-Anmeldung|Вхід через Microsoft|Inicio de sesión de Microsoft
+Czekam na logowanie w przeglądarce...|Waiting for sign-in in your browser...|Warte auf die Anmeldung im Browser...|Чекаю на вхід у браузері...|Esperando el inicio de sesión en el navegador...
+Zaloguj się na stronie Microsoftu, która się otworzyła, i wróć tutaj.|Sign in on the Microsoft page that opened, then come back here.|Melde dich auf der geöffneten Microsoft-Seite an und komm dann zurück.|Увійди на сторінці Microsoft, що відкрилася, і повернися сюди.|Inicia sesión en la página de Microsoft que se abrió y vuelve aquí.
+Otwórz stronę ponownie|Open the page again|Seite erneut öffnen|Відкрити сторінку знову|Abrir la página de nuevo
+Sprawdzam konto...|Checking the account...|Konto wird geprüft...|Перевіряю акаунт...|Comprobando la cuenta...
+To potrwa kilka sekund.|This takes a few seconds.|Das dauert ein paar Sekunden.|Це займе кілька секунд.|Tardará unos segundos.
+Sesja konta {0} wygasła. Zaloguj się ponownie, żeby zagrać.|The session of {0} has expired. Sign in again to play.|Die Sitzung von {0} ist abgelaufen. Melde dich erneut an, um zu spielen.|Сесія акаунта {0} закінчилася. Увійди знову, щоб грати.|La sesión de {0} ha caducado. Inicia sesión de nuevo para jugar.
+Sesja konta wygasła. Zaloguj się ponownie w zakładce Konta.|The account session has expired. Sign in again in the Accounts tab.|Die Sitzung ist abgelaufen. Melde dich im Tab Konten erneut an.|Сесія акаунта закінчилася. Увійди знову у вкладці «Акаунти».|La sesión ha caducado. Inicia sesión de nuevo en la pestaña Cuentas.
+Brak połączenia z serwerami Microsoftu. Sprawdź internet i spróbuj ponownie.|Can't reach Microsoft's servers. Check your internet and try again.|Keine Verbindung zu den Microsoft-Servern. Prüfe dein Internet und versuche es erneut.|Немає зв'язку із серверами Microsoft. Перевір інтернет і спробуй знову.|No hay conexión con los servidores de Microsoft. Revisa tu internet e inténtalo de nuevo.
+Serwery logowania Microsoftu mają teraz problem. Spróbuj za chwilę.|Microsoft's sign-in servers are having problems. Try again shortly.|Die Microsoft-Anmeldeserver haben gerade Probleme. Versuche es gleich noch einmal.|Сервери входу Microsoft зараз мають проблеми. Спробуй трохи пізніше.|Los servidores de Microsoft tienen problemas. Inténtalo en un momento.
+Serwery Minecrafta odrzuciły logowanie. Spróbuj ponownie za kilka minut.|Minecraft's servers rejected the sign-in. Try again in a few minutes.|Die Minecraft-Server haben die Anmeldung abgelehnt. Versuche es in ein paar Minuten erneut.|Сервери Minecraft відхилили вхід. Спробуй за кілька хвилин.|Los servidores de Minecraft rechazaron el inicio de sesión. Inténtalo en unos minutos.
+To konto Microsoft nie ma profilu Xbox. Załóż go na xbox.com i spróbuj ponownie.|This Microsoft account has no Xbox profile. Create one at xbox.com and try again.|Dieses Microsoft-Konto hat kein Xbox-Profil. Erstelle eins auf xbox.com und versuche es erneut.|Цей акаунт Microsoft не має профілю Xbox. Створи його на xbox.com і спробуй знову.|Esta cuenta de Microsoft no tiene perfil de Xbox. Créalo en xbox.com e inténtalo de nuevo.
+Usługa Xbox nie działa w kraju ustawionym na tym koncie.|Xbox isn't available in the country set on this account.|Xbox ist im Land dieses Kontos nicht verfügbar.|Xbox недоступний у країні цього акаунта.|Xbox no está disponible en el país de esta cuenta.
+To konto wymaga potwierdzenia wieku na stronie Xbox.|This account needs age verification on the Xbox site.|Dieses Konto braucht eine Altersbestätigung auf der Xbox-Seite.|Цей акаунт потребує підтвердження віку на сайті Xbox.|Esta cuenta necesita verificar la edad en la web de Xbox.
+To konto dziecka. Rodzic musi dodać je do rodziny Microsoft i zezwolić na granie.|This is a child account. A parent must add it to a Microsoft family and allow playing.|Das ist ein Kinderkonto. Ein Elternteil muss es zur Microsoft-Familie hinzufügen und das Spielen erlauben.|Це дитячий акаунт. Батьки мають додати його до сім'ї Microsoft і дозволити гру.|Es una cuenta infantil. Un adulto debe añadirla a una familia de Microsoft y permitir jugar.
+Logowanie zostało przerwane w przeglądarce.|The sign-in was cancelled in the browser.|Die Anmeldung wurde im Browser abgebrochen.|Вхід скасовано в браузері.|El inicio de sesión se canceló en el navegador.
+Microsoft odrzucił logowanie. Spróbuj jeszcze raz.|Microsoft rejected the sign-in. Try again.|Microsoft hat die Anmeldung abgelehnt. Versuche es erneut.|Microsoft відхилив вхід. Спробуй ще раз.|Microsoft rechazó el inicio de sesión. Inténtalo de nuevo.
+Minął czas na logowanie. Spróbuj jeszcze raz.|The sign-in timed out. Try again.|Die Zeit für die Anmeldung ist abgelaufen. Versuche es erneut.|Час на вхід минув. Спробуй ще раз.|Se agotó el tiempo. Inténtalo de nuevo.
+To inne konto niż wybrane – dodałem je jako osobne.|This is a different account than the one selected, so it was added separately.|Das ist ein anderes Konto als ausgewählt – es wurde separat hinzugefügt.|Це інший акаунт, ніж вибраний – його додано окремо.|Es una cuenta distinta de la elegida: se añadió por separado.
+Nowe konta Microsoft: szybkie przełączanie, ponowne logowanie i jasne komunikaty błędów|New Microsoft accounts: quick switching, signing in again and clear error messages|Neue Microsoft-Konten: schneller Wechsel, erneute Anmeldung und klare Fehlermeldungen|Нові акаунти Microsoft: швидке перемикання, повторний вхід і зрозумілі помилки|Nuevas cuentas de Microsoft: cambio rápido, reinicio de sesión y errores claros
+Zamknij|Close|Schließen|Закрити|Cerrar
+Gotowe|Done|Fertig|Готово|Listo
 AKTYWNE KONTO|ACTIVE ACCOUNT|AKTIVES KONTO|АКТИВНИЙ АКАУНТ|CUENTA ACTIVA
 Automatycznie usuwa logi gry i raporty awarii starsze niż wybrany czas.|Automatically deletes game logs and crash reports older than the selected time.|Löscht automatisch Spielprotokolle und Absturzberichte, die älter als die gewählte Zeit sind.|Автоматично видаляє журнали гри та звіти про збої, старші за вибраний час.|Elimina automáticamente los registros del juego y los informes de fallos más antiguos que el tiempo elegido.
 Autor|Author|Autor|Автор|Autor
@@ -1490,7 +1537,7 @@ async function refresh() {
   { const [a, ...b] = S.name.toUpperCase().split(" ");
     $("#brandName").innerHTML = `<b>${esc(a)}</b><i>${esc(b.join(" "))}</i>`; }
   paintSky();
-  const key = (acc ? acc.uuid : "-") + "|" + S.accounts.map(a => a.uuid).join();
+  const key = (acc ? acc.uuid : "-") + "|" + S.accounts.map(a => a.uuid + a.name + a.expired).join();
   if (key !== lastAcc) {
     lastAcc = key;
     $("#homeName").textContent = $("#accName").textContent = acc ? acc.name : t("Brak konta");
@@ -1525,7 +1572,8 @@ async function refresh() {
     toast(tk.done); api("/api/clear_error", {});
     if (tk.after === "check_mods") setTimeout(() => checkMods(S.profile.id, false), 600);
   }
-  if (S.login_message.text) { toast(S.login_message.text, !S.login_message.ok); api("/api/clear_error", {}); }
+  loginUpdate();
+  if (S.login_message.text) { if (!$("#msWait")) toast(S.login_message.text, !S.login_message.ok); api("/api/clear_error", {}); }
   if (document.activeElement !== $("#jvm")) $("#jvm").value = S.settings.jvm_args;
   $("#remember").classList.toggle("on", S.settings.remember_accounts);
   $("#discord").classList.toggle("on", S.settings.discord);
@@ -1585,6 +1633,16 @@ async function playOfficial(id) {
   try { await api("/api/play_official", {id}); go("home"); toast("Przygotowuję profil dla oficjalnego launchera..."); }
   catch (e) { toast(e.message, true); }
 }
+function activeExpired() {
+  const a = S.accounts.find(x => x.uuid === S.active);
+  if (!a || !a.expired) return false;
+  openModal(mhead(t("Sesja wygasła")) + `
+    <div style="font-size:18px;line-height:1.5">${t("Sesja konta {0} wygasła. Zaloguj się ponownie, żeby zagrać.", "<b>" + esc(a.name) + "</b>")}</div>
+    <div class="mfoot"><button class="btn primary" id="exYes">${t("Zaloguj ponownie")}</button><button class="btn" id="exNo">${t("Anuluj")}</button></div>`);
+  $("#exYes").onclick = () => msLogin(a.uuid);
+  $("#exNo").onclick = () => closeModal();
+  return true;
+}
 function noAccountModal(id) {
   openModal(mhead("Jak chcesz zagrać?") + `
     <div class="hint" style="margin-top:0">${t("Nie masz jeszcze konta w Zora Client. Dodaj konto Microsoft, żeby zagrać.")}</div>
@@ -1594,6 +1652,7 @@ function noAccountModal(id) {
 $("#goBtn").onclick = async () => {
   if (S.task.running || S.game_running) return;
   if (!S.accounts.length) return noAccountModal(S.profile.id);
+  if (activeExpired()) return;
   try { await api("/api/play", {}); refresh(); }
   catch (e) {
     await refresh();                                   // gra mogła już ruszyć mimo błędu połączenia
@@ -1842,6 +1901,7 @@ $("#newProf").onclick = () => addProfile();
 async function playProfile(id) {
   if (S.task.running || S.game_running) return toast(t("Poczekaj, trwa inne zadanie albo gra już działa."));
   if (!S.accounts.length) return noAccountModal(id);
+  if (activeExpired()) return;
   try { await api("/api/profiles/select", {id}); await api("/api/play", {}); go("home"); refresh(); }
   catch (e) { await refresh(); if (S.task.running || S.game_running) go("home"); else toast(e.message, true); }
 }
@@ -2338,23 +2398,93 @@ async function markInstalled() { if ($("#results").innerHTML) { const y = $("#mo
 async function renderAccounts() {
   $("#accCount").textContent = S.accounts.length;
   $("#accList").innerHTML = S.accounts.length ? S.accounts.map(a => `
-    <div class="acc" data-u="${esc(a.uuid)}">
+    <div class="acc ${a.uuid === S.active ? "act" : ""}" data-u="${esc(a.uuid)}">
       <img data-head="${esc(a.uuid)}">
-      <div class="grow"><div class="t">${esc(a.name)}</div><div class="s">Microsoft · Premium</div></div>
-      ${a.uuid === S.active ? ic("i-check", 24) : ""}
-      <button class="mini" data-del="${esc(a.uuid)}" title="Usuń konto">${ic("i-trash")}</button>
-    </div>`).join("") : `<div class="sub" style="color:var(--muted)">Nie masz jeszcze żadnego konta. Dodaj konto Microsoft z kupionym Minecraftem.</div>`;
-  $$("#accList .acc").forEach(el => el.onclick = async e => {
-    const del = e.target.closest("[data-del]");
-    if (del) { if (!confirmBtn(del, `<span style="color:#ff4d4d">${ic("i-trash")}</span>`)) return toast("Kliknij jeszcze raz, aby usunąć konto."); await api("/api/accounts/delete", {uuid:del.dataset.del}); }
-    else await api("/api/accounts/select", {uuid:el.dataset.u});
-    lastAcc = ""; refresh();
+      <div class="grow"><div class="t">${esc(a.name)}</div><div class="tags">
+        <span class="tag2">MICROSOFT</span>
+        ${a.uuid === S.active ? `<span class="tag2 on">${t("AKTYWNE")}</span>` : ""}
+        ${a.expired ? `<span class="tag2 bad">${t("SESJA WYGASŁA")}</span>` : ""}</div></div>
+      ${a.expired ? `<button class="re" data-re="${esc(a.uuid)}">${t("Zaloguj ponownie")}</button>` : ""}
+      <button class="mini" data-nick title="${t("Zmień nick na minecraft.net")}">${ic("i-pen")}</button>
+      <button class="mini" data-del="${esc(a.uuid)}" title="${t("Usuń konto")}">${ic("i-trash")}</button>
+    </div>`).join("") : `<div class="sub" style="color:var(--muted)">${t("Nie masz jeszcze żadnego konta. Dodaj konto Microsoft z kupionym Minecraftem.")}</div>`;
+  $$("#accList .acc").forEach(el => el.onclick = e => {
+    const a = S.accounts.find(x => x.uuid === el.dataset.u);
+    if (!a) return;
+    if (e.target.closest("[data-del]")) return removeAccount(a);
+    if (e.target.closest("[data-re]")) return msLogin(a.uuid);
+    if (e.target.closest("[data-nick]")) return api("/api/open_url", {url:S.nick_url}).catch(x => toast(x.message, true));
+    if (a.uuid !== S.active) selectAccount(a.uuid);
   });
   for (const img of $$("#accList [data-head]")) img.src = Player.headIcon(await skinOf(img.dataset.head)) || "";
 }
-$("#addAcc").onclick = async () => {
-  try { await api("/api/accounts/ms_start", {}); toast("Zaloguj się w oknie przeglądarki, które się otworzyło."); }
+async function selectAccount(uuid) {
+  try { await api("/api/accounts/select", {uuid}); await refresh(); }
   catch (e) { toast(e.message, true); }
+}
+function removeAccount(a) {
+  openModal(mhead(t("Usuń konto")) + `
+    <div style="font-size:18px;line-height:1.5">${t("Czy na pewno chcesz usunąć konto {0} z launchera?", "<b>" + esc(a.name) + "</b>")}</div>
+    <div class="hint">${t("Twoje konto Microsoft i Minecraft zostają bez zmian. Możesz zalogować się ponownie w każdej chwili.")}</div>
+    <div class="mfoot"><button class="btn primary" id="raYes">${t("Tak")}</button><button class="btn" id="raNo">${t("Nie")}</button></div>`);
+  $("#raNo").onclick = () => closeModal();
+  $("#raYes").onclick = async () => {
+    closeModal();
+    try { await api("/api/accounts/delete", {uuid:a.uuid}); await refresh(); } catch (e) { toast(e.message, true); }
+  };
+}
+/* logowanie w przeglądarce: okno pokazuje, co się dzieje */
+let msShown = "";
+async function msLogin(uuid) {
+  try {
+    await api(uuid ? "/api/accounts/relogin" : "/api/accounts/ms_start", uuid ? {uuid} : {});
+    msShown = "";
+    openModal(mhead(t("Logowanie Microsoft")) + `<div id="msWait" data-u="${esc(uuid || "")}"></div>`);
+    S.login = {state:"waiting", want:uuid || "", name:"", msg:""};
+    loginUpdate();
+  } catch (e) { toast(e.message, true); }
+}
+function loginUpdate() {
+  const box = $("#msWait"), L = S.login;
+  if (!box || !L) return;
+  const key = L.state + L.msg + L.name;
+  if (key === msShown) return;
+  msShown = key;
+  const dots = `<div class="dots"><i></i><i></i><i></i></div>`;
+  if (L.state === "waiting") {
+    box.innerHTML = `<div class="msw">${dots}<b>${t("Czekam na logowanie w przeglądarce...")}</b><p>${t("Zaloguj się na stronie Microsoftu, która się otworzyła, i wróć tutaj.")}</p></div>
+      <div class="mfoot"><button class="btn primary" id="msOpen">${t("Otwórz stronę ponownie")}</button><button class="btn" id="msCancel">${t("Anuluj")}</button></div>`;
+    $("#msOpen").onclick = () => api("/api/accounts/open_login", {}).catch(e => toast(e.message, true));
+    $("#msCancel").onclick = () => { closeModal(); api("/api/accounts/cancel_login", {}).catch(() => {}); };
+  } else if (L.state === "working") {
+    box.innerHTML = `<div class="msw">${dots}<b>${t("Sprawdzam konto...")}</b><p>${t("To potrwa kilka sekund.")}</p></div>`;
+  } else if (L.state === "done") {
+    box.innerHTML = `<div class="msw"><b>${t("Zalogowano jako {0}", esc(L.name))}</b><p>${esc(tr(L.msg))}</p></div>
+      <div class="mfoot"><button class="btn primary" id="msOk">${t("Gotowe")}</button></div>`;
+    $("#msOk").onclick = () => closeModal();
+  } else if (L.state === "error") {
+    const u = box.dataset.u;
+    box.innerHTML = `<div class="msw"><b>${t("Logowanie nieudane")}</b><p>${esc(tr(L.msg))}</p></div>
+      <div class="mfoot"><button class="btn primary" id="msAgain">${t("Spróbuj ponownie")}</button><button class="btn" id="msClose">${t("Zamknij")}</button></div>`;
+    $("#msAgain").onclick = () => msLogin(u);
+    $("#msClose").onclick = () => closeModal();
+  } else closeModal();
+}
+$("#addAcc").onclick = () => msLogin("");
+/* szybkie przełączanie: główka w pasku bocznym */
+$(".nav.me").onclick = async e => {
+  e.stopPropagation();
+  if (!S || !S.accounts || !S.accounts.length) return go("accounts");
+  if ($("#pmenu").classList.contains("on")) { $("#pmenu").className = ""; return; }
+  let h = `<div class="g">${t("KONTA")}</div>`;
+  for (const a of S.accounts)
+    h += `<button class="it ${a.uuid === S.active ? "sel" : ""}" data-a="sel" data-v="${esc(a.uuid)}"><img class="mh2" data-head="${esc(a.uuid)}" alt=""><span class="grow">${esc(a.name)}<small>${a.expired ? t("Sesja wygasła") : a.uuid === S.active ? t("Aktywne konto") : "Microsoft"}</small></span>${a.uuid === S.active ? ic("i-check", 20) : ""}</button>`;
+  h += `<hr><button class="it" data-a="add">${ic("i-plus", 20)}${t("Dodaj konto Microsoft")}</button><button class="it" data-a="all">${ic("i-pen", 20)}${t("Zarządzaj kontami")}</button>`;
+  menu($(".nav.me"), h, {
+    sel: id => { const a = S.accounts.find(x => x.uuid === id); if (a && a.expired) msLogin(id); else if (id !== S.active) selectAccount(id); },
+    add: () => msLogin(""), all: () => go("accounts"),
+  }, "up");
+  for (const img of $$("#pmenu [data-head]")) img.src = Player.headIcon(await skinOf(img.dataset.head)) || "";
 };
 $("#toGame").onclick = () => go("home");
 

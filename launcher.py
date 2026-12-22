@@ -45,13 +45,17 @@ NAZWA_DISCORD = "Zora Client"    # tak ma się nazywać aplikacja w Discord Deve
 DOMYSLNA_WERSJA = "1.21.4"         # wersja pierwszego profilu
 NAJSTARSZA_WERSJA = "1.20.1"       # starszych wersji launcher nie pokazuje
 PORT = 47615                       # NIE ZMIENIAJ – jest wpisany w Azure
+ZMIANA_NICKU_URL = "https://www.minecraft.net/msaprofile/mygames/editprofile"
 STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://dc.gg/kosamcnet"
-WERSJA_CLIENTA = "1.0.7"
+WERSJA_CLIENTA = "1.0.8"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("1.0.8", [
+        "Nowe konta Microsoft: szybkie przełączanie, ponowne logowanie i jasne komunikaty błędów",
+    ]),
     ("1.0.6", [
         "Nowy moduł Mini Items (prawy Shift): osobny rozmiar przedmiotów w prawej i lewej ręce",
     ]),
@@ -249,6 +253,9 @@ last_ping = time.time()
 bye_at = 0.0          # okno zgłosiło zamknięcie
 pending_logins = {}   # state -> code_verifier
 login_message = {"text": "", "ok": True}
+# stan logowania w przeglądarce: "" | waiting | working | done | error
+login_flow = {"state": "", "id": "", "url": "", "want": "", "name": "", "msg": "", "started": 0}
+LOGIN_TIMEOUT = 600
 version_cache = {"list": None}
 
 
@@ -941,13 +948,75 @@ def install_profile(p, force=False):
     return fabric_id
 
 
+class AccountError(RuntimeError):
+    """Błąd logowania ze zrozumiałym opisem; expired = trzeba zalogować się ponownie."""
+    def __init__(self, msg, expired=False):
+        super().__init__(msg)
+        self.expired = expired
+
+
+# kody XErr z logowania Xbox (XSTS)
+XBOX_BLEDY = {
+    2148916233: "To konto Microsoft nie ma profilu Xbox. Załóż go na xbox.com i spróbuj ponownie.",
+    2148916235: "Usługa Xbox nie działa w kraju ustawionym na tym koncie.",
+    2148916236: "To konto wymaga potwierdzenia wieku na stronie Xbox.",
+    2148916237: "To konto wymaga potwierdzenia wieku na stronie Xbox.",
+    2148916238: "To konto dziecka. Rodzic musi dodać je do rodziny Microsoft i zezwolić na granie.",
+}
+
+
+def ms_step(fn, *args):
+    """Jedno zapytanie logowania – brak sieci i awaria serwera dostają czytelny opis."""
+    try:
+        data = fn(*args)
+    except (requests.ConnectionError, requests.Timeout):
+        raise AccountError("Brak połączenia z serwerami Microsoftu. Sprawdź internet i spróbuj ponownie.") from None
+    except ValueError:                   # odpowiedź nie jest JSON-em
+        raise AccountError("Serwery logowania Microsoftu mają teraz problem. Spróbuj za chwilę.") from None
+    if not isinstance(data, dict):
+        raise AccountError("Serwery logowania Microsoftu mają teraz problem. Spróbuj za chwilę.")
+    return data
+
+
+def ms_session(ms_token):
+    """Token Microsoft -> profil i token gry. Te same kroki co complete_login z biblioteki,
+    ale bez gubienia przyczyny błędu."""
+    ma = mll.microsoft_account
+    awaria = "Serwery logowania Microsoftu mają teraz problem. Spróbuj za chwilę."
+    xbl = ms_step(ma.authenticate_with_xbl, ms_token)
+    if "Token" not in xbl:
+        raise AccountError(XBOX_BLEDY.get(xbl.get("XErr"), awaria))
+    xsts = ms_step(ma.authenticate_with_xsts, xbl["Token"])
+    if "Token" not in xsts:
+        if xsts.get("XErr"):
+            log(f"Logowanie Xbox: kod {xsts['XErr']}")
+        raise AccountError(XBOX_BLEDY.get(xsts.get("XErr"), awaria))
+    mc = ms_step(ma.authenticate_with_minecraft, xbl["DisplayClaims"]["xui"][0]["uhs"], xsts["Token"])
+    if "access_token" not in mc:
+        log(f"Logowanie Minecraft: {mc.get('error') or mc.get('errorMessage') or 'brak tokenu'}")
+        raise AccountError("Serwery Minecrafta odrzuciły logowanie. Spróbuj ponownie za kilka minut.")
+    prof = ms_step(ma.get_profile, mc["access_token"])
+    if prof.get("error") == "NOT_FOUND":
+        raise AccountError("To konto Microsoft nie ma kupionego Minecraft: Java Edition.")
+    if "id" not in prof or "name" not in prof:
+        raise AccountError("Serwery Minecrafta odrzuciły logowanie. Spróbuj ponownie za kilka minut.")
+    return {"id": prof["id"], "name": prof["name"], "access_token": mc["access_token"]}
+
+
 def refresh_account(acc):
     """Odświeża token gry (ważny ok. 24 h) na podstawie tokenu odświeżania."""
-    data = mll.microsoft_account.complete_refresh(
-        AZURE_CLIENT_ID, None, REDIRECT_URI, acc["refresh_token"])
-    if "error" in data:
-        raise RuntimeError("Sesja konta wygasła – usuń konto i zaloguj się ponownie.")
-    acc["refresh_token"] = data["refresh_token"]
+    tok = ms_step(mll.microsoft_account.refresh_authorization_token,
+                  AZURE_CLIENT_ID, None, REDIRECT_URI, acc["refresh_token"])
+    if "access_token" not in tok:
+        if tok.get("error") in ("invalid_grant", "interaction_required"):
+            acc["expired"] = True
+            save_accounts()
+            raise AccountError("Sesja konta wygasła. Zaloguj się ponownie w zakładce Konta.", expired=True)
+        raise AccountError("Serwery logowania Microsoftu mają teraz problem. Spróbuj za chwilę.")
+    acc["refresh_token"] = tok.get("refresh_token") or acc["refresh_token"]
+    acc.pop("expired", None)
+    save_accounts()                      # od razu – nowy token nie może przepaść, gdy dalszy krok się nie uda
+    data = ms_session(tok["access_token"])
     acc["name"] = data["name"]
     save_accounts()
     return data["access_token"]
@@ -2438,11 +2507,26 @@ discord = DiscordRPC()
 #  Logowanie Microsoft
 # ---------------------------------------------------------------------------
 
-def ms_login_start():
+def ms_login_start(want=""):
+    """Otwiera logowanie w przeglądarce. want = uuid konta, które logujemy ponownie."""
     url, state, verifier = mll.microsoft_account.get_secure_login_data(AZURE_CLIENT_ID, REDIRECT_URI)
+    pending_logins.clear()               # ważna jest tylko ostatnia próba
     pending_logins[state] = verifier
+    login_flow.update(state="waiting", id=state, url=url, want=want, name="", msg="", started=time.time())
     webbrowser.open(url)
     return url
+
+
+def ms_login_cancel():
+    pending_logins.clear()
+    login_flow.update(state="", id="", url="", want="", name="", msg="")
+
+
+def login_state():
+    if login_flow["state"] == "waiting" and time.time() - login_flow["started"] > LOGIN_TIMEOUT:
+        pending_logins.clear()
+        login_flow.update(state="error", msg="Minął czas na logowanie. Spróbuj jeszcze raz.")
+    return {k: login_flow[k] for k in ("state", "want", "name", "msg")}
 
 
 def ms_login_finish(full_url):
@@ -2450,17 +2534,37 @@ def ms_login_finish(full_url):
     state = params.get("state", [""])[0]
     verifier = pending_logins.pop(state, None)
     if not verifier:
-        raise RuntimeError("Nieprawidłowa lub przeterminowana próba logowania.")
-    code = mll.microsoft_account.parse_auth_code_url(full_url, state)
-    data = mll.microsoft_account.complete_login(AZURE_CLIENT_ID, None, REDIRECT_URI, code, verifier)
-    if "id" not in data:
-        raise RuntimeError("To konto Microsoft nie ma kupionego Minecrafta.")
-    accounts[:] = [a for a in accounts if a["uuid"] != data["id"]]
-    accounts.append({"uuid": data["id"], "name": data["name"], "refresh_token": data["refresh_token"]})
+        raise AccountError("Ta próba logowania jest już nieważna. Kliknij logowanie w launcherze jeszcze raz.")
+    login_flow.update(state="working")
+    want = login_flow["want"]
+    try:
+        if "code" not in params:
+            if params.get("error", [""])[0] == "access_denied":
+                raise AccountError("Logowanie zostało przerwane w przeglądarce.")
+            raise AccountError("Microsoft odrzucił logowanie. Spróbuj jeszcze raz.")
+        tok = ms_step(mll.microsoft_account.get_authorization_token,
+                      AZURE_CLIENT_ID, None, REDIRECT_URI, params["code"][0], verifier)
+        if "access_token" not in tok or "refresh_token" not in tok:
+            log(f"Logowanie Microsoft: {tok.get('error', 'brak tokenu')}")
+            raise AccountError("Microsoft odrzucił logowanie. Spróbuj jeszcze raz.")
+        data = ms_session(tok["access_token"])
+    except Exception as e:
+        if login_flow["id"] == state:
+            login_flow.update(state="error", msg=friendly_error(e))
+        raise
+    new = {"uuid": data["id"], "name": data["name"], "refresh_token": tok["refresh_token"]}
+    i = next((i for i, a in enumerate(accounts) if a["uuid"] == data["id"]), None)
+    if i is None:
+        accounts.append(new)
+    else:
+        accounts[i] = new                # ponowne logowanie – konto zostaje na swoim miejscu
     settings["active_account"] = data["id"]
     save_accounts()
     save_settings()
-    log(f"Dodano konto {data['name']}")
+    if login_flow["id"] == state:
+        other = "To inne konto niż wybrane – dodałem je jako osobne." if want and want != data["id"] else ""
+        login_flow.update(state="done", name=data["name"], msg=other)
+    log(f"Zalogowano konto {data['name']}")
     return data["name"]
 
 
@@ -2503,7 +2607,9 @@ def state_json():
         "profile": p,
         "profiles": profiles,
         "versions": [{"group": k, "items": groups[k]} for k in order],
-        "accounts": [{"uuid": a["uuid"], "name": a["name"]} for a in accounts],
+        "accounts": [{"uuid": a["uuid"], "name": a["name"], "expired": bool(a.get("expired"))} for a in accounts],
+        "login": login_state(),
+        "nick_url": ZMIANA_NICKU_URL,
         "active": settings["active_account"],
         "settings": {k: settings[k] for k in ("jvm_args", "remember_accounts", "discord", "lang", "accent", "log_days")},
         "task": dict(task),
@@ -2890,8 +2996,20 @@ class Handler(BaseHTTPRequestHandler):
             # --- konta
             elif path == "/api/accounts/ms_start":
                 login_message.update(text="", ok=True)
-                return self.send(200, {"url": ms_login_start()})
+                ms_login_start()
+            elif path == "/api/accounts/relogin":
+                if not any(a["uuid"] == d.get("uuid") for a in accounts):
+                    return self.send(400, {"error": "Nie ma takiego konta."})
+                login_message.update(text="", ok=True)
+                ms_login_start(d["uuid"])
+            elif path == "/api/accounts/open_login":
+                if login_flow["state"] == "waiting":
+                    webbrowser.open(login_flow["url"])
+            elif path == "/api/accounts/cancel_login":
+                ms_login_cancel()
             elif path == "/api/accounts/select":
+                if not any(a["uuid"] == d.get("uuid") for a in accounts):
+                    return self.send(400, {"error": "Nie ma takiego konta."})
                 settings["active_account"] = d["uuid"]
                 save_settings()
             elif path == "/api/accounts/delete":
@@ -2920,7 +3038,7 @@ class Handler(BaseHTTPRequestHandler):
                     threading.Thread(target=clean_logs, daemon=True).start()
                 save_settings()
             elif path == "/api/open_url":
-                if d.get("url") not in (DISCORD_INVITE, GITHUB_URL):
+                if d.get("url") not in (DISCORD_INVITE, GITHUB_URL, ZMIANA_NICKU_URL):
                     return self.send(400, {"error": "Ten adres nie jest dozwolony."})
                 webbrowser.open(d["url"])
             elif path == "/api/worlds/delete":
