@@ -8,6 +8,7 @@ import pl.zorza.client.module.Setting;
 
 /** ViewModel: pozycja, obrót i rozmiar przedmiotu w ręce (pierwsza osoba). */
 public class ViewModel extends Module {
+    public final Setting.Bool onlySwords = add(new Setting.Bool("only_swords", "Only swords", false));
     private final Setting.Num[] main = hand("main", "Main hand");
     public final Setting.Bool mirror = add(new Setting.Bool("mirror", "Off hand = mirrored main hand", true));
     private final Setting.Num[] off = hand("off", "Off hand");

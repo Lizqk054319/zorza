@@ -219,4 +219,24 @@ public final class Gfx {
         return f != null && !f.equals(Ids.mc("default"));
         //#endif
     }
+
+    /** Tekstura skina gracza. */
+    public static Identifier skin(net.minecraft.client.network.AbstractClientPlayerEntity p) {
+        //#if MC >= 1.21.9
+        //$$ return p.getSkin().body().texturePath();
+        //#elseif MC >= 1.20.2
+        return p.getSkinTextures().texture();
+        //#else
+        //$$ return p.getSkinTexture();
+        //#endif
+    }
+
+    /** Kolor (ARGB) jednego piksela obrazka – przed 1.21.2 gra trzyma go jako ABGR. */
+    public static void pixel(net.minecraft.client.texture.NativeImage img, int x, int y, int argb) {
+        //#if MC >= 1.21.2
+        img.setColorArgb(x, y, argb);
+        //#else
+        //$$ img.setColor(x, y, (argb & 0xFF00FF00) | ((argb >> 16) & 255) | ((argb & 255) << 16));
+        //#endif
+    }
 }

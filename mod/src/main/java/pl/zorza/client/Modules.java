@@ -29,6 +29,26 @@ public final class Modules {
     public static CustomCrosshair CROSSHAIR;
     public static HideBars HIDE_BARS;
 
+    public static TargetHud TARGET_HUD;
+    public static TargetEffect TARGET_EFFECT;
+    public static KillEffect KILL_EFFECT;
+    public static DamageNumbers DAMAGE_NUMBERS;
+    public static HitColor HIT_COLOR;
+    public static HitMarker HIT_MARKER;
+    public static HitParticles HIT_PARTICLES;
+    public static HitShapes HIT_SHAPES;
+    public static LowHp LOW_HP;
+    public static TotemSounds TOTEM_SOUNDS;
+    public static ClickSounds CLICK_SOUNDS;
+    public static Halo HALO;
+    public static AspectRatio ASPECT;
+    public static CustomSky CUSTOM_SKY;
+    public static CustomNametag NAMETAG;
+    public static Waypoints WAYPOINTS;
+    public static ItemInfo ITEM_INFO;
+    public static NickHider NICK_HIDER;
+    public static AutoReconnect RECONNECT;
+
     private Modules() {}
 
     public static void init() {
@@ -46,7 +66,27 @@ public final class Modules {
         ALL.add(new SpeedHud());
         ALL.add(new ServerAddressHud());
         ALL.add(new MemoryHud());
+        ALL.add(new WatermarkHud());
         // Combat
+        ALL.add(TARGET_HUD = new TargetHud());
+        ALL.add(TARGET_EFFECT = new TargetEffect());
+        ALL.add(KILL_EFFECT = new KillEffect());
+        ALL.add(DAMAGE_NUMBERS = new DamageNumbers());
+        ALL.add(HIT_COLOR = new HitColor());
+        ALL.add(HIT_MARKER = new HitMarker());
+        ALL.add(HIT_PARTICLES = new HitParticles());
+        ALL.add(HIT_SHAPES = new HitShapes());
+        ALL.add(LOW_HP = new LowHp());
+        ALL.add(TOTEM_SOUNDS = new TotemSounds());
+        ALL.add(CLICK_SOUNDS = new ClickSounds());
+        ALL.add(HALO = new Halo());
+        ALL.add(ASPECT = new AspectRatio());
+        ALL.add(CUSTOM_SKY = new CustomSky());
+        ALL.add(NAMETAG = new CustomNametag());
+        ALL.add(WAYPOINTS = new Waypoints());
+        ALL.add(ITEM_INFO = new ItemInfo());
+        ALL.add(NICK_HIDER = new NickHider());
+        ALL.add(RECONNECT = new AutoReconnect());
         ALL.add(new ReachDisplayHud());
         ALL.add(new ComboCounterHud());
         ALL.add(HIT_SOUNDS = new HitSounds());

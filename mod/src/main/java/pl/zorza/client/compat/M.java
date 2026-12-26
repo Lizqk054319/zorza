@@ -58,4 +58,13 @@ public final class M {
         c.getMatrices().loadIdentity();
         //#endif
     }
+
+    /** Obrót w płaszczyźnie ekranu (stopnie). */
+    public static void rotate(DrawContext c, float deg) {
+        //#if MC >= 1.21.6
+        //$$ c.getMatrices().rotate((float) Math.toRadians(deg));
+        //#else
+        c.getMatrices().multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(deg));
+        //#endif
+    }
 }

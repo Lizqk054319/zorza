@@ -28,10 +28,12 @@ public class HeldItemMixin {
     @Inject(method = "renderFirstPersonItem", at = @At(value = "INVOKE",
             target = RENDER_ITEM))
     private void zorza$viewModel(CallbackInfo ci, @Local(argsOnly = true) AbstractClientPlayerEntity player,
-                                 @Local(argsOnly = true) Hand hand, @Local(argsOnly = true) MatrixStack matrices) {
+                                 @Local(argsOnly = true) Hand hand, @Local(argsOnly = true) MatrixStack matrices,
+                                 @Local(argsOnly = true) net.minecraft.item.ItemStack stack) {
         boolean main = hand == Hand.MAIN_HAND;
         Arm arm = main ? player.getMainArm() : player.getMainArm().getOpposite();
-        if (Modules.VIEW_MODEL != null && Modules.VIEW_MODEL.enabled) Modules.VIEW_MODEL.apply(matrices, main, arm == Arm.RIGHT);
+        if (Modules.VIEW_MODEL != null && Modules.VIEW_MODEL.enabled
+                && (!Modules.VIEW_MODEL.onlySwords.value || net.minecraft.registry.Registries.ITEM.getId(stack.getItem()).getPath().endsWith("_sword"))) Modules.VIEW_MODEL.apply(matrices, main, arm == Arm.RIGHT);
         if (Modules.MINI_ITEMS != null && Modules.MINI_ITEMS.enabled) Modules.MINI_ITEMS.apply(matrices, arm == Arm.RIGHT);
     }
 }

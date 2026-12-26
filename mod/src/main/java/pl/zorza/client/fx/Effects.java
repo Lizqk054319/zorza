@@ -27,7 +27,7 @@ import java.util.Random;
 public final class Effects {
     private Effects() {}
 
-    public enum Shape { STARS, SNOW, HEARTS, SPARKLES, DOTS, BUBBLES }
+    public enum Shape { STARS, SNOW, HEARTS, SPARKLES, DOTS, BUBBLES, PETALS, FIREFLIES }
 
     public static Shape shape(String name) {
         return switch (name) {
@@ -36,11 +36,13 @@ public final class Effects {
             case "Sparkles" -> Shape.SPARKLES;
             case "Dots" -> Shape.DOTS;
             case "Bubbles" -> Shape.BUBBLES;
+            case "Petals" -> Shape.PETALS;
+            case "Fireflies" -> Shape.FIREFLIES;
             default -> Shape.STARS;
         };
     }
 
-    public static final List<String> SHAPES = List.of("Stars", "Snow", "Hearts", "Sparkles", "Dots", "Bubbles");
+    public static final List<String> SHAPES = List.of("Stars", "Snow", "Hearts", "Sparkles", "Dots", "Bubbles", "Petals", "Fireflies");
 
     private static final class P {
         double x, y, z, vx, vy, vz;
@@ -77,6 +79,25 @@ public final class Effects {
         boolean on = p.isOnGround();
         if (wasOnGround && !on && p.getVelocity().y > 0.2 && !p.isSwimming() && !p.getAbilities().flying) onJump(new Vec3d(p.getX(), p.getY(), p.getZ()));
         wasOnGround = on;
+        others(mc);
+    }
+
+    private static final java.util.Map<Integer, double[]> OTHERS = new java.util.HashMap<>();
+
+    /** Skoki innych graczy (tylko krąg pod nogami). */
+    private static void others(MinecraftClient mc) {
+        JumpCircles jc = Modules.JUMP_CIRCLES;
+        if (jc == null || !jc.enabled || !jc.others.value) {
+            OTHERS.clear();
+            return;
+        }
+        if (OTHERS.size() > 256) OTHERS.clear();
+        for (var o : mc.world.getPlayers()) {
+            if (o == mc.player || o.isSpectator() || o.isInvisible()) continue;
+            double[] was = OTHERS.put(o.getId(), new double[]{o.isOnGround() ? 1 : 0, o.getY()});
+            if (was != null && was[0] == 1 && !o.isOnGround() && o.getY() > was[1] + 0.01 && !o.isClimbing() && !o.isTouchingWater() && CIRCLES.size() < 64)
+                CIRCLES.add(new Circle(new Vec3d(o.getX(), was[1] + 0.03, o.getZ()), System.currentTimeMillis()));
+        }
     }
 
     private static void onJump(Vec3d feet) {
@@ -118,7 +139,7 @@ public final class Effects {
             q.x = cam.x + (RND.nextDouble() - 0.5) * 30;
             q.z = cam.z + (RND.nextDouble() - 0.5) * 30;
             q.y = cam.y - 3 + RND.nextDouble() * 16;          // pojawiają się (płynnie) w całym powietrzu wokół ciebie
-            boolean falling = sh == Shape.SNOW || sh == Shape.HEARTS || sh == Shape.DOTS;
+            boolean falling = sh == Shape.SNOW || sh == Shape.HEARTS || sh == Shape.DOTS || sh == Shape.PETALS;
             q.vy = falling ? -(0.7 + RND.nextDouble() * 0.7) : (sh == Shape.BUBBLES ? 0.3 : -0.15 - RND.nextDouble() * 0.2);
             if (sh == Shape.BUBBLES) q.y = cam.y - 4 + RND.nextDouble() * 6;
             q.vx = (RND.nextDouble() - 0.5) * 0.4;
@@ -144,6 +165,9 @@ public final class Effects {
         float dt = Math.min(0.1f, (now - lastFrame) / 1e9f);
         lastFrame = now;
         Camera cam = ctx.camera();
+        VertexConsumerProvider.Immediate fxImm = mc.getBufferBuilders().getEntityVertexConsumers();
+        HitFx.render(mc, ctx.delta());
+        Buf.flush(fxImm);
         Vec3d cp = pl.zorza.client.compat.Gfx.camPos(cam);
         float delta = ctx.delta();
 
@@ -256,7 +280,7 @@ public final class Effects {
             float ease = 1 - (1 - f) * (1 - f) * (1 - f);
             float r = (float) (0.15 + ease * jc.radius.value);
             float alpha = 1 - f;
-            int col = jc.rainbow.value ? Shapes.rainbow(f * 0.5f) : jc.color.value;
+            int col = jc.rainbow.value ? Shapes.rainbow(f * 0.5f) : jc.gradient.value ? pl.zorza.client.gui.R.mix(jc.color.value, jc.color2.value, f) : jc.color.value;
             MatrixStack ms2 = new MatrixStack();
             ms2.translate(c.pos().x - cp.x, c.pos().y - cp.y, c.pos().z - cp.z);
             ms2.multiply(RotationAxis.POSITIVE_X.rotationDegrees(90));
@@ -266,11 +290,19 @@ public final class Effects {
             float th = (float) (0.07 * (1 - f * 0.5));
             Shapes.ring(vc, m, shape[0], shape[1], r, th * 3.2f, Shapes.alpha(col, alpha * 0.22f));      // poświata
             Shapes.ring(vc, m, shape[0], shape[1], r, th, Shapes.alpha(col, alpha * 0.95f));
+            if ("Wave".equals(jc.shape.value)) for (int k = 1; k < 3; k++)
+                Shapes.ring(vc, m, shape[0], shape[1], r * (1 - k * 0.28f), th * 0.8f, Shapes.alpha(col, alpha * (0.8f - k * 0.25f)));
+            if ("Rays".equals(jc.shape.value)) for (int k = 0; k < 12; k++) {
+                float cs = (float) Math.cos(k * Math.PI / 6), sn = (float) Math.sin(k * Math.PI / 6);
+                Shapes.line(vc, m, cs * r * 0.55f, sn * r * 0.55f, cs * r * 0.92f, sn * r * 0.92f, th * 0.8f, Shapes.alpha(col, alpha * 0.8f));
+            }
             if ("Double ring".equals(jc.shape.value)) Shapes.ring(vc, m, shape[0], shape[1], r * 0.6f, th * 0.8f, Shapes.alpha(col, alpha * 0.7f));
         }
     }
 
     // ---------- cząsteczki ----------
+    private static final float[][] PETAL = {{0f, 0.42f, 0.5f, 0.2f, 0f, -0.2f, -0.5f, -0.42f}, {-1f, -0.4f, 0.25f, 0.85f, 0.65f, 0.85f, 0.25f, -0.4f}};
+
     private static void drawParticles(VertexConsumer vc, Vec3d cp, Camera cam, float dt) {
         Iterator<P> it = PARTICLES.iterator();
         boolean ambientOn = Modules.AMBIENT != null && Modules.AMBIENT.enabled;
@@ -307,7 +339,16 @@ public final class Effects {
             Matrix4f m = TMP.identity().translate(rx, ry, rz).rotate(cam.getRotation())
                     .rotateZ((float) Math.toRadians(q.rot)).scale(size, size, size);
             int col = Shapes.alpha(q.color, a);
+            if (q.shape == Shape.FIREFLIES) col = Shapes.alpha(col, 0.35f + 0.65f * (float) Math.max(0, Math.sin(q.phase * 2.2 + q.sway * 9)));
             switch (q.shape) {
+                case PETALS -> {
+                    Shapes.fan(vc, m, PETAL[0], PETAL[1], col, Shapes.alpha(col, 0.75f));
+                }
+                case FIREFLIES -> {
+                    Shapes.circle(vc, m, 12, Shapes.alpha(col, 0.45f), Shapes.alpha(col, 0));
+                    m.scale(0.3f);
+                    Shapes.circle(vc, m, 10, col, col);
+                }
                 case STARS -> {
                     Shapes.circle(vc, m, 12, Shapes.alpha(col, 0.25f), Shapes.alpha(col, 0));
                     Shapes.star(vc, m, 5, 0.45f, col);

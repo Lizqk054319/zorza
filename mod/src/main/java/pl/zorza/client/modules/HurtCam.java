@@ -9,6 +9,11 @@ import pl.zorza.client.module.Setting;
 public class HurtCam extends Module {
     private final Setting.Num strength = add(new Setting.Num("strength", "Shake strength", 0.0, 0.0, 1.0, 0.05));
 
+    private final Setting.Action test = add(new Setting.Action("test", "See how it looks", "Test", () -> {
+        var p = MinecraftClient.getInstance().player;
+        if (p != null) p.animateDamage(0f);
+    }));
+
     public HurtCam() {
         super("hurt_cam", "Hurt Cam", "Reduce or remove camera shake when hurt.", Category.COMBAT, false);
     }

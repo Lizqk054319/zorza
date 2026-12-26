@@ -334,6 +334,8 @@ public class ModMenuScreen extends ZScreen {
             else if (s instanceof Setting.Num n) rowSlider(ctx, x, ry, w, n, a, i);
             else if (s instanceof Setting.Color c) rowColor(ctx, x, ry, w, c, a, i);
             else if (s instanceof Setting.Choice ch) rowChoice(ctx, mx, my, x, ry, w, ch, a, i);
+            else if (s instanceof Setting.Text t) rowText(ctx, x, ry, w, t, a, i);
+            else if (s instanceof Setting.Action ac) rowAction(ctx, mx, my, x, ry, w, ac, a, i);
             ry += ROW;
             i++;
         }
@@ -416,16 +418,52 @@ public class ModMenuScreen extends ZScreen {
         R.text(ctx, v, x + w - 24 - R.width(v, 16, R.BOLD), R.midY(y, ROW - 10, 16), 16, R.alpha(R.ACCENT | 0xFF000000, a), R.BOLD);
     }
 
-    private int swatchX(int x, int w) { return x + w - 24 - Setting.Color.PALETTE.length * 38 + 8; }
+    /** Pole, w którym teraz piszesz: tekst (Setting.Text) albo kolor HEX (Setting.Color). */
+    private Setting typing;
+    private String typeBuf = "";
+
+    private static boolean blink() { return System.currentTimeMillis() / 500 % 2 == 0; }
+
+    private void rowText(DrawContext ctx, int x, int y, int w, Setting.Text t, float a, int i) {
+        rowBase(ctx, x, y, w, t.name, a, i);
+        int bx = x + w - 24 - CHOICE_W, by = y + (ROW - 10 - 40) / 2;
+        boolean ed = typing == t;
+        if (ed) R.round(ctx, bx - 2, by - 2, CHOICE_W + 4, 44, 11, R.ACCENT);
+        R.round(ctx, bx, by, CHOICE_W, 40, 10, 0xFF22222A);
+        String v = ed ? t.value + (blink() ? "|" : "") : t.value.isEmpty() ? t.hint : t.value;
+        while (v.length() > 4 && R.width(v, 15, R.SEMI) > CHOICE_W - 28) v = v.substring(1);
+        R.text(ctx, v, bx + 14, R.midY(by, 40, 15), 15, !ed && t.value.isEmpty() ? R.MUTED : 0xFFFFFFFF, R.SEMI);
+    }
+
+    private void rowAction(DrawContext ctx, double mx, double my, int x, int y, int w, Setting.Action ac, float a, int i) {
+        rowBase(ctx, x, y, w, ac.name, a, i);
+        int bx = x + w - 24 - 160, by = y + (ROW - 10 - 40) / 2;
+        float h = hover("act" + ac.id, R.in(mx, my, bx, by, 160, 40));
+        R.round(ctx, bx, by, 160, 40, 10, R.mix(0xFF2A2A33, R.ACCENT, 0.35f + 0.65f * h));
+        R.centered(ctx, ac.label, bx + 80, R.midY(by, 40, 15), 15, 0xFFFFFFFF, R.SEMI);
+    }
+
+    /** Paleta + tęcza (ostatnia próbka) + pole HEX po lewej. */
+    private int swatchX(int x, int w) { return x + w - 24 - (Setting.Color.PALETTE.length + 1) * 38 + 8; }
 
     private void rowColor(DrawContext ctx, int x, int y, int w, Setting.Color c, float a, int i) {
         rowBase(ctx, x, y, w, c.name, a, i);
-        int sx = swatchX(x, w), cy = y + (ROW - 10) / 2;
-        for (int k = 0; k < Setting.Color.PALETTE.length; k++) {
+        int sx = swatchX(x, w), cy = y + (ROW - 10) / 2, n = Setting.Color.PALETTE.length;
+        for (int k = 0; k < n; k++) {
             int col = Setting.Color.PALETTE[k];
-            if (col == c.value) R.round(ctx, sx + k * 38 - 3, cy - 16, 36, 36, 10, 0xFFFFFFFF);
+            if (col == c.value && !c.rainbow) R.round(ctx, sx + k * 38 - 3, cy - 16, 36, 36, 10, 0xFFFFFFFF);
             R.round(ctx, sx + k * 38, cy - 13, 30, 30, 8, col);
         }
+        int rx = sx + n * 38;
+        if (c.rainbow) R.round(ctx, rx - 3, cy - 16, 36, 36, 10, 0xFFFFFFFF);
+        for (int k = 0; k < 10; k++)
+            ctx.fill(rx + k * 3, cy - 13, rx + k * 3 + 3, cy + 17, 0xFF000000 | net.minecraft.util.math.MathHelper.hsvToRgb(k / 10f, 0.75f, 1f));
+        int hx = sx - 122;
+        boolean ed = typing == c;
+        if (ed) R.round(ctx, hx - 2, cy - 17, 108, 38, 9, R.ACCENT);
+        R.round(ctx, hx, cy - 15, 104, 34, 8, 0xFF22222A);
+        R.round(ctx, hx + 8, cy - 5, 14, 14, 4, c.value | 0xFF000000);
+        R.text(ctx, "#" + (ed ? typeBuf + (blink() ? "|" : "") : String.format(Locale.ROOT, "%06X", c.value & 0xFFFFFF)), hx + 28, R.midY(cy - 15, 34, 13), 13, 0xFFFFFFFF, R.SEMI);
     }
 
     // ================================================================== mysz i klawiatura
@@ -526,6 +564,7 @@ public class ModMenuScreen extends ZScreen {
     }
 
     private boolean clickSettings(double mx, double my) {
+        typing = null;
         Module m = settingsOf;
         int x = gx, w = gw;
         if (R.in(mx, my, x, y2 + 26, 120, 46)) {
@@ -557,7 +596,18 @@ public class ModMenuScreen extends ZScreen {
                     if (m instanceof pl.zorza.client.modules.SoundModule sm) sm.preview();
                 } else if (s instanceof Setting.Color c) {
                     int sx = swatchX(x, w), idx = (int) Math.floor((mx - sx + 4) / 38);
-                    if (idx >= 0 && idx < Setting.Color.PALETTE.length) c.value = Setting.Color.PALETTE[idx];
+                    if (idx >= 0 && idx < Setting.Color.PALETTE.length) {
+                        c.value = Setting.Color.PALETTE[idx];
+                        c.rainbow = false;
+                    } else if (idx == Setting.Color.PALETTE.length) c.rainbow = !c.rainbow;
+                    else if (mx >= sx - 122 && mx < sx - 14) {
+                        typing = c;
+                        typeBuf = "";
+                    }
+                } else if (s instanceof Setting.Text t) {
+                    if (mx >= x + w - 24 - CHOICE_W) typing = t;
+                } else if (s instanceof Setting.Action ac) {
+                    if (mx >= x + w - 24 - 160) ac.run.run();
                 }
                 if (m == MenuSettings.INSTANCE) R.ACCENT = MenuSettings.INSTANCE.accent.value;
                 Config.save();
@@ -618,6 +668,21 @@ public class ModMenuScreen extends ZScreen {
 
     @Override
     protected boolean typed(char chr, int modifiers) {
+        if (settingsOf != null && typing instanceof Setting.Text t) {
+            if (chr >= 32 && chr != 167 && t.value.length() < t.max) t.value += chr;
+            return true;
+        }
+        if (settingsOf != null && typing instanceof Setting.Color c) {
+            if (Character.digit(chr, 16) >= 0 && typeBuf.length() < 6) typeBuf += Character.toUpperCase(chr);
+            if (typeBuf.length() == 6) {
+                c.value = 0xFF000000 | Integer.parseInt(typeBuf, 16);
+                c.rainbow = false;
+                typing = null;
+                if (settingsOf == MenuSettings.INSTANCE) R.ACCENT = MenuSettings.INSTANCE.accent.value;
+                Config.save();
+            }
+            return true;
+        }
         if (searchFocus && settingsOf == null && search.length() < 24 && chr >= 32) {
             search += chr;
             scrollTarget = scroll = 0;
@@ -628,6 +693,16 @@ public class ModMenuScreen extends ZScreen {
 
     @Override
     protected boolean key(int key, int scan, int mods) {
+        if (typing != null && settingsOf != null) {
+            if (key == GLFW.GLFW_KEY_BACKSPACE) {
+                if (typing instanceof Setting.Text t && !t.value.isEmpty()) t.value = t.value.substring(0, t.value.length() - 1);
+                else if (typing instanceof Setting.Color && !typeBuf.isEmpty()) typeBuf = typeBuf.substring(0, typeBuf.length() - 1);
+            } else if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_ESCAPE) {
+                typing = null;
+                Config.save();
+            }
+            return true;
+        }
         if (key == GLFW.GLFW_KEY_ESCAPE && settingsOf != null) {
             settingsOf = null;
             return true;

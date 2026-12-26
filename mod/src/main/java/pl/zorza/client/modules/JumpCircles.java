@@ -8,8 +8,11 @@ import java.util.List;
 
 public class JumpCircles extends Module {
     public final Setting.Choice shape = add(new Setting.Choice("shape", "Shape", "Circle",
-            () -> List.of("Circle", "Double ring", "Square", "Hexagon", "Star", "Heart", "Diamond")));
+            () -> List.of("Circle", "Double ring", "Square", "Hexagon", "Star", "Heart", "Diamond", "Triangle", "Wave", "Rays")));
     public final Setting.Color color = add(new Setting.Color("color", "Color", 0xFF06B6D4));
+    public final Setting.Bool gradient = add(new Setting.Bool("gradient", "Gradient", false));
+    public final Setting.Color color2 = add(new Setting.Color("color2", "Second color", 0xFFB44DFF)).when(() -> gradient.value);
+    public final Setting.Bool others = add(new Setting.Bool("others", "Other players too", false));
     public final Setting.Bool rainbow = add(new Setting.Bool("rainbow", "Rainbow", false));
     public final Setting.Num radius = add(new Setting.Num("radius", "Size", 1.3, 0.4, 3.0, 0.1));
     public final Setting.Num duration = add(new Setting.Num("duration", "Duration (seconds)", 0.9, 0.3, 2.5, 0.1));
@@ -28,6 +31,7 @@ public class JumpCircles extends Module {
         switch (shape) {
             case "Square" -> { n = 4; r = null; return poly(4, 45, 1.2f); }
             case "Hexagon" -> { return poly(6, 0, 1f); }
+            case "Triangle" -> { return poly(3, 90, 1.15f); }
             case "Diamond" -> { return poly(4, 0, 1.15f); }
             case "Star" -> {
                 n = 10;

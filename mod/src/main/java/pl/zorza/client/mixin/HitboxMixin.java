@@ -26,7 +26,7 @@ public class HitboxMixin {
         CustomHitboxes h = Modules.CUSTOM_HITBOXES;
         if (h == null || !h.enabled) return;
         ci.cancel();
-        if (h.playersOnly.value && !(entity instanceof PlayerEntity)) return;
+        if (!h.shows(entity)) return;
         int c = h.color.value;
         float a = (float) h.opacity.value / 100f;
         float r = ((c >> 16) & 255) / 255f, g = ((c >> 8) & 255) / 255f, b = (c & 255) / 255f;

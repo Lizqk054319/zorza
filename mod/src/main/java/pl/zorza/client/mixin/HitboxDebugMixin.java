@@ -17,6 +17,6 @@ public class HitboxDebugMixin {
     @Inject(method = "drawHitbox", at = @At("HEAD"), cancellable = true)
     private void zorza$who(Entity entity, float tickDelta, boolean server, CallbackInfo ci) {
         CustomHitboxes h = Modules.CUSTOM_HITBOXES;
-        if (h != null && h.enabled && h.playersOnly.value && !(entity instanceof PlayerEntity)) ci.cancel();
+        if (h != null && h.enabled && !h.shows(entity)) ci.cancel();
     }
 }

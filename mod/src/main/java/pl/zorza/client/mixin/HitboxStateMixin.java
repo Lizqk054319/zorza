@@ -27,7 +27,8 @@ public class HitboxStateMixin {
             at = @At("HEAD"), cancellable = true)
     private void zorza$who(MatrixStack m, EntityRenderState state, EntityHitboxAndView hb, VertexConsumerProvider vcp, CallbackInfo ci) {
         CustomHitboxes h = Modules.CUSTOM_HITBOXES;
-        if (h != null && h.enabled && h.playersOnly.value && !(state instanceof PlayerEntityRenderState)) ci.cancel();
+        if (h != null && h.enabled && (h.playersOnly.value ? !(state instanceof PlayerEntityRenderState)
+                : h.mobsOnly.value && (state instanceof PlayerEntityRenderState || !(state instanceof net.minecraft.client.render.entity.state.LivingEntityRenderState)))) ci.cancel();
     }
 
     @Inject(method = "renderHitboxes(Lnet/minecraft/client/util/math/MatrixStack;Lnet/minecraft/client/render/entity/state/EntityHitboxAndView;Lnet/minecraft/client/render/VertexConsumer;F)V",

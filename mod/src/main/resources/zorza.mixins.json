@@ -36,7 +36,15 @@
     "SliderWidgetNewMixin",
     "ClickableWidgetNewInvoker",
     "HitboxCommandMixin",
-    "HitboxDebugMixin"
+    "HitboxDebugMixin",
+    "OverlayTextureAccessor",
+    "ProjectionMixin",
+    "WorldEventMixin",
+    "NameLabelMixin",
+    "TextFilterMixin",
+    "TotemSoundMixin",
+    "FogColorOldMixin",
+    "FogColorMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -7,10 +7,22 @@ import pl.zorza.client.module.Setting;
 
 /** Hitboxy jak F3+B, ale z własnym kolorem i bez czerwonej linii przy głowie. */
 public class CustomHitboxes extends Module {
+    public final Setting.Choice style = add(new Setting.Choice("style", "Style", "Outline",
+            () -> java.util.List.of("Outline", "Filled", "Hologram")));
+    public final Setting.Num fill = add(new Setting.Num("fill", "Fill %", 25, 5, 80, 5)).when(() -> !style.value.equals("Outline"));
     public final Setting.Color color = add(new Setting.Color("color", "Color", 0xFFFFFFFF));
     public final Setting.Num opacity = add(new Setting.Num("opacity", "Opacity %", 100, 10, 100, 5));
     public final Setting.Bool lookLine = add(new Setting.Bool("look_line", "Show look direction (blue line)", false));
     public final Setting.Bool playersOnly = add(new Setting.Bool("players_only", "Only players", false));
+    public final Setting.Bool mobsOnly = add(new Setting.Bool("mobs_only", "Only mobs", false)).when(() -> !playersOnly.value);
+
+    /** Czy pokazywać hitbox tej istoty. */
+    public boolean shows(net.minecraft.entity.Entity e) {
+        boolean player = e instanceof net.minecraft.entity.player.PlayerEntity;
+        if (playersOnly.value) return player;
+        return !mobsOnly.value || (e instanceof net.minecraft.entity.LivingEntity && !player);
+    }
+
     private boolean turnedOn = false;
 
     public CustomHitboxes() {

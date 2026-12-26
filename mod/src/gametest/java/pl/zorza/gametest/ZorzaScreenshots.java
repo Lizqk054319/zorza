@@ -175,6 +175,68 @@ public class ZorzaScreenshots implements FabricClientGameTest {
                 Modules.MINI_ITEMS.enabled = false;
                 Modules.VIEW_MODEL.enabled = true;
             });
+            // ---- opcje przeniesione z Kosa Visuals
+            context.runOnClient(client -> {
+                client.setScreen(null);
+                for (Module m : Modules.ALL) m.setEnabled(false);
+                for (Module m : new Module[]{Modules.DAMAGE_NUMBERS, Modules.HIT_MARKER, Modules.HIT_SHAPES, Modules.HIT_PARTICLES, Modules.HIT_COLOR,
+                        Modules.LOW_HP, Modules.HEALTH, Modules.CUSTOM_HITBOXES, Modules.WAYPOINTS, Modules.TARGET_HUD, Modules.KILL_EFFECT}) m.setEnabled(true);
+                Modules.HEALTH.mode.value = "Bar";
+                Modules.HEALTH.mobs.value = true;
+                Modules.CUSTOM_HITBOXES.style.value = "Hologram";
+                Modules.HIT_SHAPES.type.value = "Mix";
+                Modules.HIT_SHAPES.random.value = true;
+                var wp = Modules.WAYPOINTS.addHere("Base");
+                var look = client.player.getRotationVec(1f);
+                wp.x += (int) (look.x * 40 + look.z * 12);
+                wp.z += (int) (look.z * 40 - look.x * 12);
+            });
+            context.waitTicks(10);
+            String[] modes = {"Ghost", "Lightning", "Reaper"};
+            for (int k = 0; k < modes.length; k++) {
+                String mode = modes[k];
+                context.runOnClient(client -> {
+                    Modules.KILL_EFFECT.mode.value = mode;
+                    for (var e : client.world.getEntities())
+                        if (e instanceof net.minecraft.entity.mob.ZombieEntity z) pl.zorza.client.fx.Combat.demo(z, 7.5f, false);
+                    pl.zorza.client.fx.KillEffects.spawnTest();
+                });
+                context.waitTicks(k == 1 ? 3 : 14);
+                context.takeScreenshot("4" + k + "-kill-" + mode.toLowerCase());
+                context.waitTicks(60);
+            }
+            context.runOnClient(client -> {
+                for (Module m : Modules.ALL) m.setEnabled(false);
+                for (Module m : new Module[]{Modules.TARGET_EFFECT, Modules.HALO, Modules.CUSTOM_SKY, Modules.ASPECT, Modules.NAMETAG, Modules.CROSSHAIR, Modules.HEALTH}) m.setEnabled(true);
+                Modules.HEALTH.mode.value = "Number";
+                Modules.TARGET_EFFECT.preview.value = true;
+                Modules.CUSTOM_SKY.night.value = false;
+                Modules.NAMETAG.line2.value = "Zora Client";
+                client.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+                client.player.setPitch(-5f);
+            });
+            context.waitTicks(20);
+            context.takeScreenshot("43-ghosts-halo-sky");
+            for (String st : new String[]{"Ring", "Aura"}) {
+                context.runOnClient(client -> {
+                    Modules.TARGET_EFFECT.style.value = st;
+                    Modules.ASPECT.setEnabled(false);
+                    Modules.CUSTOM_SKY.preset.value = "Ice";
+                });
+                context.waitTicks(10);
+                context.takeScreenshot("44-" + st.toLowerCase());
+            }
+            context.runOnClient(client -> {
+                client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+                for (Module m : Modules.ALL) m.setEnabled(false);
+                Modules.TARGET_HUD.setEnabled(true);
+                client.setScreen(new pl.zorza.client.gui.WaypointScreen());
+            });
+            context.waitTicks(20);
+            context.takeScreenshot("45-waypoints");
+            context.runOnClient(client -> client.setScreen(new ModMenuScreen(Modules.NAMETAG)));
+            context.waitTicks(30);
+            context.takeScreenshot("46-nametag-settings");
             sp.getServer().runCommand("gamemode creative @a");
             context.runOnClient(client -> client.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(client.player)));
             context.waitTicks(20);

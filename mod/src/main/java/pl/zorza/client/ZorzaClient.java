@@ -31,6 +31,7 @@ public class ZorzaClient implements ClientModInitializer {
     public static KeyBinding FREELOOK_KEY;
     public static KeyBinding HEALTH_UP_KEY;
     public static KeyBinding HEALTH_DOWN_KEY;
+    public static KeyBinding WAYPOINT_KEY;
 
     private static final Deque<Long> LEFT = new ArrayDeque<>(), RIGHT = new ArrayDeque<>();
     public static double lastReach = -1;
@@ -87,32 +88,52 @@ public class ZorzaClient implements ClientModInitializer {
         HEALTH_DOWN_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.zorza.health_down", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, CATEGORY));
 
+        WAYPOINT_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.zorza.waypoints", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+
         ClientTickEvents.END_CLIENT_TICK.register(ZorzaClient::tick);
         //#if MC >= 1.21.10
         //$$ net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
         //$$     MinecraftClient mc = MinecraftClient.getInstance();
-        //$$     var w = new pl.zorza.client.compat.WorldCtx(mc.gameRenderer.getCamera(), pl.zorza.client.compat.Gfx.frameDelta(mc));
-        //$$     Modules.HEALTH.render(w);
-        //$$     pl.zorza.client.fx.Effects.render(w);
+        //$$     world(new pl.zorza.client.compat.WorldCtx(mc.gameRenderer.getCamera(), pl.zorza.client.compat.Gfx.frameDelta(mc)));
         //$$ });
         //#elseif MC >= 1.21.9
-        //$$ // 1.21.9: Fabric API nie ma tu zdarzeń rysowania świata – efekty w świecie są od 1.21.10
+        //$$ // 1.21.9: Fabric API nie ma tu zdarzeń rysowania świata – robi to WorldEventMixin
         //#else
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
             var w = new pl.zorza.client.compat.WorldCtx(c.camera(), pl.zorza.client.compat.Gfx.worldDelta(c));
-            Modules.HEALTH.render(w);
-            pl.zorza.client.fx.Effects.render(w);
+            //#if MC < 1.20.5
+            //$$ // starsze wersje trzymają obrót kamery w MatrixStacku – przenosimy go do macierzy widoku
+            //$$ MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers().draw();
+            //$$ var mv = com.mojang.blaze3d.systems.RenderSystem.getModelViewStack();
+            //$$ mv.push();
+            //$$ mv.multiplyPositionMatrix(c.matrixStack().peek().getPositionMatrix());
+            //$$ com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+            //#endif
+            world(w);
+            //#if MC < 1.20.5
+            //$$ mv.pop();
+            //$$ com.mojang.blaze3d.systems.RenderSystem.applyModelViewMatrix();
+            //#endif
         });
         //#endif
                 HudRenderCallback.EVENT.register((ctx, tickCounter) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
             if (mc.options.hudHidden || mc.player == null) return;
+            for (Module m : Modules.ALL) for (var st : m.settings) if (st instanceof pl.zorza.client.module.Setting.Color c) c.tickRainbow();
             if (mc.currentScreen instanceof HudEditorScreen) return;
             //#if MC >= 1.20.2
             if (mc.getDebugHud().shouldShowDebugHud()) return;
             //#else
             //$$ if (mc.options.debugEnabled) return;
             //#endif
+            Modules.LOW_HP.draw(ctx, mc);
+            pl.zorza.client.fx.KillEffects.hudFlash(ctx);
+            Modules.WAYPOINTS.draw(ctx, mc);
+            Modules.NAMETAG.draw(ctx, mc);
+            pl.zorza.client.fx.HitFx.hud(ctx, mc);
+            Modules.ITEM_INFO.draw(ctx, mc);
+            pl.zorza.client.fx.HitFx.marker(ctx, mc);
             HudModule.FRAME++;
             for (Module m : Modules.ALL) {
                 if (m.enabled && m instanceof HudModule h) h.render(ctx, mc, false);
@@ -132,8 +153,7 @@ public class ZorzaClient implements ClientModInitializer {
                 lastReach = eye.distanceTo(new Vec3d(x, y, z));
                 long now = System.currentTimeMillis();
                 lastReachTime = now;
-                combo = now - lastHitTime > 3000 ? 1 : combo + 1;
-                lastHitTime = now;
+                if (entity instanceof net.minecraft.entity.LivingEntity le) pl.zorza.client.fx.Combat.onAttack(le);
                 Modules.HIT_SOUNDS.onHit();
                 Modules.KILL_SOUNDS.onHit(entity);
             }
@@ -142,11 +162,23 @@ public class ZorzaClient implements ClientModInitializer {
         LOG.info("Zora Client gotowy – prawy Shift otwiera menu.");
     }
 
+    /** Wszystko, co Zora rysuje w świecie – raz na klatkę. */
+    public static void world(pl.zorza.client.compat.WorldCtx w) {
+        pl.zorza.client.fx.View.capture(w.camera());
+        Modules.HEALTH.render(w);
+        pl.zorza.client.fx.Effects.render(w);
+    }
+
     private static void tick(MinecraftClient mc) {
         CustomSounds.cleanup();
         Modules.FREELOOK.update(mc);
         Modules.HEALTH.tickKeys(mc);
         pl.zorza.client.fx.Effects.tick(mc);
+        pl.zorza.client.fx.Combat.tick(mc);
+        pl.zorza.client.fx.KillEffects.tick(mc);
+        while (WAYPOINT_KEY.wasPressed()) {
+            if (mc.currentScreen == null && mc.player != null) mc.setScreen(new pl.zorza.client.gui.WaypointScreen());
+        }
         while (MENU_KEY.wasPressed()) {
             if (mc.currentScreen == null) mc.setScreen(new HudEditorScreen(true));
         }
@@ -163,7 +195,12 @@ public class ZorzaClient implements ClientModInitializer {
 
     public static void onClick(int button) {
         long now = System.currentTimeMillis();
-        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) LEFT.addLast(now);
+        if (button == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+            LEFT.addLast(now);
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (Modules.CLICK_SOUNDS != null && Modules.CLICK_SOUNDS.enabled && (mc.currentScreen != null || mc.crosshairTarget == null
+                    || mc.crosshairTarget.getType() == net.minecraft.util.hit.HitResult.Type.MISS)) Modules.CLICK_SOUNDS.preview();
+        }
         else if (button == GLFW.GLFW_MOUSE_BUTTON_RIGHT) RIGHT.addLast(now);
     }
 

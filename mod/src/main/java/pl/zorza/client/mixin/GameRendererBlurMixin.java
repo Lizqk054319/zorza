@@ -21,6 +21,7 @@ public class GameRendererBlurMixin {
             target = RENDER_WORLD,
             shift = At.Shift.AFTER))
     private void zorza$motionBlur(CallbackInfo ci) {
+        pl.zorza.client.fx.View.endFrame();
         MotionBlurRenderer.afterWorld();
     }
 }

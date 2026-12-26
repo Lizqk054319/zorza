@@ -10,7 +10,6 @@ import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.Sprite;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -34,6 +33,9 @@ public class HealthIndicators extends Module {
             FULL = Ids.mc("hud/heart/full"), HALF = Ids.mc("hud/heart/half"),
             ABS_FULL = Ids.mc("hud/heart/absorbing_full"), ABS_HALF = Ids.mc("hud/heart/absorbing_half");
 
+    public final Setting.Choice mode = add(new Setting.Choice("mode", "Display", "Hearts", () -> java.util.List.of("Hearts", "Bar", "Number")));
+    public final Setting.Num size = add(new Setting.Num("size", "Size", 1.0, 0.5, 2.5, 0.05));
+    public final Setting.Bool armor = add(new Setting.Bool("armor", "Show armor points", false));
     public final Setting.Num offset = add(new Setting.Num("offset", "Height (↑ ↓ keys)", 0, 0, 30, 0.5));
     public final Setting.Bool mobs = add(new Setting.Bool("mobs", "Also show for mobs", false));
     public final Setting.Num distance = add(new Setting.Num("distance", "Max distance", 32, 8, 64, 1));
@@ -163,12 +165,20 @@ public class HealthIndicators extends Module {
             if (en.squaredDistanceTo(cp) > maxD) continue;
             Vec3d p = en.getLerpedPos(delta);
             boolean tag = en instanceof PlayerEntity || en.hasCustomName();
-            MatrixStack ms = new MatrixStack();
-            ms.translate(p.x - cp.x, p.y - cp.y + en.getHeight() + (tag ? 0.8 : 0.5) + offset.value * 0.1, p.z - cp.z);
-            ms.multiply(cam.getRotation());
-            ms.scale(0.025f, -0.025f, 0.025f);
-            Matrix4f m = ms.peek().getPositionMatrix();
-            float top = drawHearts(vc, m, le, light) - 10;         // same serca – bez liczby nad nimi
+            Matrix4f m = pl.zorza.client.fx.View.billboard(p.x, p.y + en.getHeight() + (tag ? 0.8 : 0.5) + offset.value * 0.1, p.z, 0.025f * (float) size.value);
+            float top = 0;
+            switch (mode.value) {
+                case "Bar" -> bar(m, le);
+                case "Number" -> {
+                    float hp = Math.max(0, le.getHealth()) + le.getAbsorptionAmount();
+                    label(tr, vc, m, light, String.format(Locale.ROOT, "%.1f", hp / 2f).replace(".0", "") + " ❤", 0, hpColor(le.getHealth() / Math.max(1f, le.getMaxHealth())));
+                }
+                default -> top = drawHearts(vc, m, le, light) - 10;         // same serca – bez liczby nad nimi
+            }
+            if (armor.value && le.getArmor() > 0) {
+                label(tr, vc, m, light, "🛡 " + le.getArmor(), -top - 11, 0xC9D6E8);
+                top += 11;
+            }
             if (showChange) {
                 String s = (mc.getLanguageManager().getLanguage().startsWith("pl") ? "Podniesione o " : "Raised by ")
                         + String.format(Locale.ROOT, "%.1f", offset.value);
@@ -177,6 +187,34 @@ public class HealthIndicators extends Module {
             }
             drew = true;
         }
-        if (drew) vc.draw();
+        if (drew) {
+            vc.draw();
+            pl.zorza.client.fx.Buf.flush(vc);
+        }
+    }
+
+    private static int hpColor(float r) {
+        r = Math.max(0, Math.min(1, r));
+        return r < 0.5f ? pl.zorza.client.fx.WorldFx.mix(0xFF4D4E, 0xFFB547, r * 2) : pl.zorza.client.fx.WorldFx.mix(0xFFB547, 0x4ADE80, (r - 0.5f) * 2);
+    }
+
+    private static void label(TextRenderer tr, VertexConsumerProvider vcp, Matrix4f m, int light, String s, float y, int rgb) {
+        tr.draw(s, -tr.getWidth(s) / 2f, y, 0xFF000000 | rgb, false, m, vcp, TextRenderer.TextLayerType.NORMAL, 0x66000000, light);
+    }
+
+    /** Pasek życia 40x5 (jaśniejszy koniec = absorpcja). */
+    private static void bar(Matrix4f m, LivingEntity e) {
+        float max = Math.max(1f, e.getMaxHealth()), r = Math.max(0, Math.min(1, e.getHealth() / max)), a = Math.min(1 - r, e.getAbsorptionAmount() / max);
+        rect(m, -21, 1, 21, 8, 0, 0xB0000000);
+        rect(m, -20, 2, -20 + 40 * r, 7, 0.02f, 0xFF000000 | hpColor(r));
+        if (a > 0) rect(m, -20 + 40 * r, 2, -20 + 40 * (r + a), 7, 0.02f, 0xFFFFC73D);
+    }
+
+    private static void rect(Matrix4f m, float x1, float y1, float x2, float y2, float z, int c) {
+        var b = pl.zorza.client.fx.Buf.FLAT;
+        b.p(m, x1, y1, z, c);
+        b.p(m, x1, y2, z, c);
+        b.p(m, x2, y2, z, c);
+        b.p(m, x2, y1, z, c);
     }
 }

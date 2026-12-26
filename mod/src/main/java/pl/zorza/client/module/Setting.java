@@ -84,11 +84,68 @@ public abstract class Setting {
             this.value = this.def = def;
         }
 
+        /** Tęcza: kolor sam płynnie zmienia odcień (value jest podmieniane co klatkę). */
+        public boolean rainbow = false;
+
+        public void tickRainbow() {
+            if (!rainbow) return;
+            float h = (System.currentTimeMillis() % 6000L) / 6000f;
+            value = 0xFF000000 | net.minecraft.util.math.MathHelper.hsvToRgb(h, 0.7f, 1f);
+        }
+
+        public JsonElement toJson() { return rainbow ? new JsonPrimitive("rainbow") : new JsonPrimitive(value); }
+
+        public void fromJson(JsonElement e) {
+            rainbow = e.isJsonPrimitive() && e.getAsJsonPrimitive().isString();
+            if (!rainbow) value = e.getAsInt();
+        }
+
+        public void reset() {
+            value = def;
+            rainbow = false;
+        }
+    }
+
+    /** Pole tekstowe (np. własny nick). */
+    public static class Text extends Setting {
+        public String value;
+        public final int max;
+        public final String hint;
+        private final String def;
+
+        public Text(String id, String name, String def, int max, String hint) {
+            super(id, name);
+            this.value = this.def = def;
+            this.max = max;
+            this.hint = hint;
+        }
+
         public JsonElement toJson() { return new JsonPrimitive(value); }
 
-        public void fromJson(JsonElement e) { value = e.getAsInt(); }
+        public void fromJson(JsonElement e) {
+            value = e.getAsString();
+            if (value.length() > max) value = value.substring(0, max);
+        }
 
         public void reset() { value = def; }
+    }
+
+    /** Przycisk w ustawieniach (np. "Test"). */
+    public static class Action extends Setting {
+        public final String label;
+        public final Runnable run;
+
+        public Action(String id, String name, String label, Runnable run) {
+            super(id, name);
+            this.label = label;
+            this.run = run;
+        }
+
+        public JsonElement toJson() { return null; }
+
+        public void fromJson(JsonElement e) {}
+
+        public void reset() {}
     }
 
     /** Wybór z listy (np. dźwięk) – lista może się zmieniać, np. pliki z folderu. */
