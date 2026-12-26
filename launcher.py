@@ -49,10 +49,13 @@ ZMIANA_NICKU_URL = "https://www.minecraft.net/msaprofile/mygames/editprofile"
 STRONA_URL = "https://zoraclient.pages.dev"
 GITHUB_URL = "https://github.com/Lizqk054319/zorza"
 DISCORD_INVITE = "https://dc.gg/kosamcnet"
-WERSJA_CLIENTA = "1.0.8"
+WERSJA_CLIENTA = "1.0.9"
 
 # Co nowego – na ekranie startowym widać tylko tę i poprzednią aktualizację (najważniejsze rzeczy)
 NOWOSCI_WERSJE = [
+    ("1.0.9", [
+        "Wielka paczka opcji w grze (prawy Shift): Target HUD, efekty zabójstwa, waypointy, własne niebo, grafika, Spotify i więcej",
+    ]),
     ("1.0.8", [
         "Nowe konta Microsoft: szybkie przełączanie, ponowne logowanie i jasne komunikaty błędów",
     ]),

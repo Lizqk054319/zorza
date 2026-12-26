@@ -15,7 +15,7 @@ public class SpotifyHud extends HudModule {
     private final Setting.Color color2 = add(new Setting.Color("color2", "Second color", 0xFF7CFFB0)).when(() -> gradient.value);
 
     public SpotifyHud() {
-        super("spotify", "Spotify", "Current song with progress. Keys: [ previous, ] next, \\\\ pause. Windows only.", Category.HUD, false, 0.01, 0.09);
+        super("spotify", "Spotify", "Current song with progress. Keys: [ previous, ] next, \\\\ pause. Windows only.", Category.HUD, false, 0.80, 0.30);
         add(new Setting.Info("state", "Status", () -> !Media.SUPPORTED ? "Windows only" : Media.song == null ? "Spotify not detected" : Media.song.playing() ? "Playing" : "Paused"));
         add(new Setting.Action("prev", "Previous song", "Previous", () -> Media.command("prev")));
         add(new Setting.Action("toggle", "Play / pause", "Pause", () -> Media.command("toggle")));

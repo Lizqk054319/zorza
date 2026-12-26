@@ -14,7 +14,7 @@ public class WatermarkHud extends HudModule {
     private final Setting.Color accent = add(new Setting.Color("accent", "Logo color", 0xFF2F6BFF));
 
     public WatermarkHud() {
-        super("watermark", "Watermark", "Zora Client logo with FPS and ping.", Category.HUD, false, 0.01, 0.02);
+        super("watermark", "Watermark", "Zora Client logo with FPS and ping.", Category.HUD, false, 0.40, 0.12);
     }
 
     public String icon() { return "m_watermark"; }
