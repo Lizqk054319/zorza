@@ -53,7 +53,7 @@ public class Knife extends Module {
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(a * -80));
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(l * -45));
         // ustawienie w dłoni: ostrze w górę i lekko do środka ekranu
-        ms.translate(l * 0.05f, -0.02f, 0.02f);
+        ms.translate(l * -0.04f, 0.15f, 0.0f);
         ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-22));
         ms.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(l * 16));
         ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(l * -28));

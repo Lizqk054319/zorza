@@ -237,7 +237,7 @@ public class ZorzaScreenshots implements FabricClientGameTest {
             });
             for (String st : new String[]{"Crescent", "Fang", "Needle"}) {
                 context.runOnClient(client -> Modules.KNIFE.type.value = st);
-                context.waitTicks(10);
+                context.waitTicks(30);
                 context.takeScreenshot("47-knife-" + st.toLowerCase());
             }
             context.runOnClient(client -> {
