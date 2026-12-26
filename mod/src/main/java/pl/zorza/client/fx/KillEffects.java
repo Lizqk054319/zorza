@@ -329,6 +329,15 @@ public final class KillEffects {
             oy[i] = py / l * hw;
             oz[i] = pz / l * hw;
         }
+        float near = 0.004f / (hw + 0.15f);
+        xs = xs.clone();
+        ys = ys.clone();
+        zs = zs.clone();
+        for (int q = 0; q < n; q++) {
+            xs[q] -= (xs[q] + cx) * near;
+            ys[q] -= (ys[q] + cy) * near;
+            zs[q] -= (zs[q] + cz) * near;
+        }
         int edge = addCol & 0xFFFFFF;
         int baseA = addCol >>> 24;
         int i = 0;

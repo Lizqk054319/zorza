@@ -48,6 +48,11 @@ public final class Modules {
     public static ItemInfo ITEM_INFO;
     public static NickHider NICK_HIDER;
     public static AutoReconnect RECONNECT;
+    public static ColorGrade COLOR_GRADE;
+    public static GraphicsFx GRAPHICS;
+    public static Knife KNIFE;
+    public static SpotifyHud SPOTIFY;
+    public static SkyText SKY_TEXT;
 
     private Modules() {}
 
@@ -86,6 +91,11 @@ public final class Modules {
         ALL.add(WAYPOINTS = new Waypoints());
         ALL.add(ITEM_INFO = new ItemInfo());
         ALL.add(NICK_HIDER = new NickHider());
+        ALL.add(COLOR_GRADE = new ColorGrade());
+        ALL.add(GRAPHICS = new GraphicsFx());
+        ALL.add(KNIFE = new Knife());
+        ALL.add(SPOTIFY = new SpotifyHud());
+        ALL.add(SKY_TEXT = new SkyText());
         ALL.add(RECONNECT = new AutoReconnect());
         ALL.add(new ReachDisplayHud());
         ALL.add(new ComboCounterHud());

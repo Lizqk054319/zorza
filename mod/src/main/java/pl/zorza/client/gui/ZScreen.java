@@ -49,6 +49,8 @@ public abstract class ZScreen extends Screen {
         //$$ renderBackground(ctx);
         //#endif
         super.render(ctx, mx, my, delta);
+        if (pl.zorza.client.modules.MenuSettings.INSTANCE != null)
+            R.PANEL = ((int) Math.round(pl.zorza.client.modules.MenuSettings.INSTANCE.opacity.value * 2.55) << 24) | 0x121216;
         updateScale();
         R.pxPerUnit = gs;
         renderGui(ctx, mx, my, delta);

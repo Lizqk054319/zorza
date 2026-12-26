@@ -6,5 +6,8 @@
   "key.zorza.freelook": "Freelook",
   "key.zorza.health_up": "Player Health: serca wyżej",
   "key.zorza.health_down": "Player Health: serca niżej",
-  "key.zorza.waypoints": "Otwórz punkty (Waypoints)"
+  "key.zorza.waypoints": "Otwórz punkty (Waypoints)",
+  "key.zorza.song_prev": "Spotify: poprzedni utwór",
+  "key.zorza.song_next": "Spotify: następny utwór",
+  "key.zorza.song_pause": "Spotify: pauza / graj"
 }

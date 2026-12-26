@@ -1,0 +1,12 @@
+name: media test
+on:
+  push:
+    branches: [kosa]
+    paths: ["mod/src/main/resources/assets/zorza/media.ps1", ".github/workflows/media-test.yml"]
+jobs:
+  t:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: cmd
+        run: powershell -NoProfile -Command "$p = Start-Process powershell -ArgumentList '-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File','mod/src/main/resources/assets/zorza/media.ps1','-CmdFile','x.txt','-ParentId',$PID -RedirectStandardOutput out.txt -RedirectStandardError err.txt -PassThru; Start-Sleep 12; Get-Content out.txt; echo ERR; Get-Content err.txt; if ($p.HasExited) { exit 1 }"

@@ -46,6 +46,15 @@ public final class View {
 
     public static boolean ready() { return hasProj && System.nanoTime() - at < 500_000_000L; }
 
+    /** Najważniejsze liczby macierzy rzutowania: skala x, skala y, głębia. */
+    public static float[] proj() { return new float[]{PROJ.m00(), PROJ.m11(), PROJ.m22(), PROJ.m32()}; }
+
+    /** Kierunek w układzie kamery -> współrzędne ekranu -1..1. */
+    public static float[] ndc(float x, float y, float z) {
+        Vector4f v = PROJ.transform(new Vector4f(x, y, z, 1f));
+        return v.w <= 0.0001f ? null : new float[]{v.x / v.w, v.y / v.w};
+    }
+
     /** Punkt świata -> {x, y (w jednostkach GUI), odległość wzdłuż kamery}; null, gdy jest za plecami. */
     public static float[] project(double wx, double wy, double wz) {
         if (!ready()) return null;

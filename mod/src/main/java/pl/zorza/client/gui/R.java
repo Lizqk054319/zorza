@@ -38,7 +38,7 @@ public final class R {
 
     /** Czy akcent jest jasny. */
     public static boolean lightAccent() { return onAccent() != 0xFFFFFFFF; }
-    public static final int PANEL = 0xEB121216;
+    public static int PANEL = 0xEB121216;
     public static final int CARD = 0xFF1A1A1F;
     public static final int CARD_HOVER = 0xFF222228;
     public static final int BUTTON = 0xF0121215;

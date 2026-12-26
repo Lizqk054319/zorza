@@ -31,7 +31,7 @@ public class ZorzaClient implements ClientModInitializer {
     public static KeyBinding FREELOOK_KEY;
     public static KeyBinding HEALTH_UP_KEY;
     public static KeyBinding HEALTH_DOWN_KEY;
-    public static KeyBinding WAYPOINT_KEY;
+    public static KeyBinding WAYPOINT_KEY, SONG_PREV_KEY, SONG_NEXT_KEY, SONG_PAUSE_KEY;
 
     private static final Deque<Long> LEFT = new ArrayDeque<>(), RIGHT = new ArrayDeque<>();
     public static double lastReach = -1;
@@ -90,6 +90,12 @@ public class ZorzaClient implements ClientModInitializer {
 
         WAYPOINT_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.zorza.waypoints", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_B, CATEGORY));
+        SONG_PREV_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.zorza.song_prev", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_BRACKET, CATEGORY));
+        SONG_NEXT_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.zorza.song_next", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_RIGHT_BRACKET, CATEGORY));
+        SONG_PAUSE_KEY = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.zorza.song_pause", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_BACKSLASH, CATEGORY));
 
         ClientTickEvents.END_CLIENT_TICK.register(ZorzaClient::tick);
         //#if MC >= 1.21.10
@@ -98,7 +104,7 @@ public class ZorzaClient implements ClientModInitializer {
         //$$     world(new pl.zorza.client.compat.WorldCtx(mc.gameRenderer.getCamera(), pl.zorza.client.compat.Gfx.frameDelta(mc)));
         //$$ });
         //#elseif MC >= 1.21.9
-        //$$ // 1.21.9: Fabric API nie ma tu zdarzeń rysowania świata – robi to WorldEventMixin
+        //$$ // 1.21.9: Fabric API nie ma tu zdarzeń rysowania świata – robi to AfterWorldMixin
         //#else
         net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(c -> {
             var w = new pl.zorza.client.compat.WorldCtx(c.camera(), pl.zorza.client.compat.Gfx.worldDelta(c));
@@ -129,6 +135,7 @@ public class ZorzaClient implements ClientModInitializer {
             //#endif
             Modules.LOW_HP.draw(ctx, mc);
             pl.zorza.client.fx.KillEffects.hudFlash(ctx);
+            Modules.SKY_TEXT.draw(ctx, mc);
             Modules.WAYPOINTS.draw(ctx, mc);
             Modules.NAMETAG.draw(ctx, mc);
             pl.zorza.client.fx.HitFx.hud(ctx, mc);
@@ -176,6 +183,10 @@ public class ZorzaClient implements ClientModInitializer {
         pl.zorza.client.fx.Effects.tick(mc);
         pl.zorza.client.fx.Combat.tick(mc);
         pl.zorza.client.fx.KillEffects.tick(mc);
+        Media.tick(Modules.SPOTIFY.enabled || Modules.SKY_TEXT.enabled);
+        while (SONG_PREV_KEY.wasPressed()) Media.command("prev");
+        while (SONG_NEXT_KEY.wasPressed()) Media.command("next");
+        while (SONG_PAUSE_KEY.wasPressed()) Media.command("toggle");
         while (WAYPOINT_KEY.wasPressed()) {
             if (mc.currentScreen == null && mc.player != null) mc.setScreen(new pl.zorza.client.gui.WaypointScreen());
         }

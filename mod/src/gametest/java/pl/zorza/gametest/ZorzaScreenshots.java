@@ -226,6 +226,34 @@ public class ZorzaScreenshots implements FabricClientGameTest {
                 context.waitTicks(10);
                 context.takeScreenshot("44-" + st.toLowerCase());
             }
+            sp.getServer().runCommand("item replace entity @a hotbar.1 with minecraft:diamond_sword");
+            sp.getServer().runCommand("setblock ~8 ~-1 ~6 minecraft:lava");
+            context.runOnClient(client -> {
+                client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+                for (Module m : Modules.ALL) m.setEnabled(false);
+                Modules.KNIFE.setEnabled(true);
+                client.player.setYaw(client.player.getYaw() + 60f);
+                client.player.setPitch(0f);
+            });
+            for (String st : new String[]{"Crescent", "Fang", "Needle"}) {
+                context.runOnClient(client -> Modules.KNIFE.type.value = st);
+                context.waitTicks(10);
+                context.takeScreenshot("47-knife-" + st.toLowerCase());
+            }
+            context.runOnClient(client -> {
+                Modules.GRAPHICS.setEnabled(true);
+                Modules.GRAPHICS.vignette.value = 80;
+                Modules.COLOR_GRADE.setEnabled(true);
+                Modules.COLOR_GRADE.preset.value = "Juicy";
+                Modules.SKY_TEXT.setEnabled(true);
+                Modules.SPOTIFY.setEnabled(true);
+                Modules.TIME_CHANGER.setEnabled(true);
+                Modules.TIME_CHANGER.time.value = "Sunset";
+                client.player.setYaw(90f);
+            });
+            context.waitTicks(40);
+            context.takeScreenshot("48-graphics");
+            context.runOnClient(client -> pl.zorza.client.ZorzaClient.LOG.info("POSTFX {}", pl.zorza.client.fx.PostFx.status()));
             context.runOnClient(client -> {
                 client.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
                 for (Module m : Modules.ALL) m.setEnabled(false);

@@ -39,7 +39,7 @@
     "HitboxDebugMixin",
     "OverlayTextureAccessor",
     "ProjectionMixin",
-    "WorldEventMixin",
+    "AfterWorldMixin",
     "NameLabelMixin",
     "TextFilterMixin",
     "TotemSoundMixin",

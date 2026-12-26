@@ -10,6 +10,7 @@ import pl.zorza.client.module.Setting;
 public class MenuSettings extends Module {
     public static MenuSettings INSTANCE;
     public final Setting.Color accent = add(new Setting.Color("accent", "Accent color", 0xFF2F6BFF));
+    public final Setting.Num opacity = add(new Setting.Num("opacity", "Menu background opacity %", 92, 30, 100, 1));
     public final Setting.Bool animations = add(new Setting.Bool("animations", "Menu animations", true));
     public final Setting.Bool styledMinecraft = add(new Setting.Bool("styled_minecraft", "Zora style for Minecraft menus", true));
     public final Setting.Bool customHotbar = add(new Setting.Bool("custom_hotbar", "Custom hotbar", true));

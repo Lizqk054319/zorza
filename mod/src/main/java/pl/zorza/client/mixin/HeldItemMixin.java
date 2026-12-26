@@ -36,4 +36,19 @@ public class HeldItemMixin {
                 && (!Modules.VIEW_MODEL.onlySwords.value || net.minecraft.registry.Registries.ITEM.getId(stack.getItem()).getPath().endsWith("_sword"))) Modules.VIEW_MODEL.apply(matrices, main, arm == Arm.RIGHT);
         if (Modules.MINI_ITEMS != null && Modules.MINI_ITEMS.enabled) Modules.MINI_ITEMS.apply(matrices, arm == Arm.RIGHT);
     }
+
+    /** Knife: zamiast miecza rysujemy nóż (ta sama animacja, ViewModel też działa). */
+    @Inject(method = "renderFirstPersonItem", at = @At("HEAD"), cancellable = true)
+    private void zorza$knife(CallbackInfo ci, @Local(argsOnly = true) AbstractClientPlayerEntity player, @Local(argsOnly = true) Hand hand,
+                             @Local(argsOnly = true) MatrixStack matrices, @Local(argsOnly = true) net.minecraft.item.ItemStack stack,
+                             @Local(argsOnly = true, ordinal = 2) float swing, @Local(argsOnly = true, ordinal = 3) float equip) {
+        if (Modules.KNIFE == null || !Modules.KNIFE.replaces(stack)) return;
+        ci.cancel();
+        boolean main = hand == Hand.MAIN_HAND;
+        boolean right = (main ? player.getMainArm() : player.getMainArm().getOpposite()) == Arm.RIGHT;
+        matrices.push();
+        if (Modules.VIEW_MODEL != null && Modules.VIEW_MODEL.enabled) Modules.VIEW_MODEL.apply(matrices, main, right);
+        Modules.KNIFE.drawHand(matrices, right, swing, equip);
+        matrices.pop();
+    }
 }

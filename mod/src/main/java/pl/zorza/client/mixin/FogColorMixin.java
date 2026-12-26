@@ -27,6 +27,9 @@ public class FogColorMixin {
     private static void zorza$fog(CallbackInfoReturnable<Vector4f> cir) {
     //#endif
         int c = Modules.CUSTOM_SKY == null ? -1 : Modules.CUSTOM_SKY.fogColor();
+        Vector4f v = cir.getReturnValue();
+        if (v != null) pl.zorza.client.fx.PostFx.fog(v.x, v.y, v.z);
         if (c >= 0) cir.setReturnValue(new Vector4f(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f, 1f));
+            if (c >= 0) pl.zorza.client.fx.PostFx.fog(((c >> 16) & 255) / 255f, ((c >> 8) & 255) / 255f, (c & 255) / 255f);
     }
 }

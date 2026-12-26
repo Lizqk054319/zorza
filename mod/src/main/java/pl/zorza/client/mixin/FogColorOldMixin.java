@@ -23,10 +23,14 @@ public class FogColorOldMixin {
     @Inject(method = "render", at = @At("TAIL"))
     private static void zorza$fog(CallbackInfo ci) {
         int c = Modules.CUSTOM_SKY == null ? -1 : Modules.CUSTOM_SKY.fogColor();
-        if (c < 0) return;
+        if (c < 0) {
+            pl.zorza.client.fx.PostFx.fog(red, green, blue);
+            return;
+        }
         red = ((c >> 16) & 255) / 255f;
         green = ((c >> 8) & 255) / 255f;
         blue = (c & 255) / 255f;
+        pl.zorza.client.fx.PostFx.fog(red, green, blue);
         RenderSystem.clearColor(red, green, blue, 0f);
     }
 }

@@ -81,6 +81,8 @@ public final class SmokeTest {
                     next();
                 } else if (step == 8 && ticks > 40) {
                     shot(mc, "07-jump");
+                    ZorzaClient.LOG.info("POSTFX {}", pl.zorza.client.fx.PostFx.status());
+                    if (!pl.zorza.client.fx.PostFx.status().equals("OK")) throw new IllegalStateException("PostFx");
                     for (var m : Modules.ALL) m.setEnabled(false);
                     Files.writeString(Path.of(dir, "result.txt"), "SMOKE OK");
                     ZorzaClient.LOG.info("SMOKE OK");
